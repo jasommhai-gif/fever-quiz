@@ -134,3 +134,5 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 .ctl{display:grid;gap:10px;margin-top:18px}.ctl .plain{margin:0}.ctl .sure{background:var(--orange);border-color:var(--orange);color:#fff}
 #info .lobby{padding:70px 16px 24px;width:100%;color:var(--ink);background:#fff;align-content:center}
 @media(min-width:900px){.host main{max-width:1240px;border:0;border-image:none;padding:0 28px 28px}.host .bar{margin:0 -28px 18px;padding-inline:28px}.host .room{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.host .lobby{grid-template-columns:auto 1fr;text-align:left;justify-items:start;gap:48px;padding:3vh 0}.host #info .lobby{grid-template-columns:1fr;justify-items:center}.host .ctl{grid-template-columns:2fr 1fr 1fr}.host .qr{width:min(40vw,58vh)}}
+/* whole words in tables: a table that would need broken words becomes a stack */
+.pg table:not(.stack){overflow-wrap:break-word}
