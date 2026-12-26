@@ -154,7 +154,7 @@ function hSetup() {
   const err = app.querySelector('.err'), go = app.querySelector('form .main');
   app.querySelector('form').addEventListener('submit', async e => {
     e.preventDefault();
-    const f = new FormData(e.target), set = f.get('set'), nums = hNums(f.get('nums'), EXAMS[set].list.length), pin = f.get('pin').trim(), turn = cTurn;
+    const f = new FormData(e.target), set = f.get('set'), nums = hNums(f.get('nums'), EXAMS[set].list.length), pin = f.get('pin').replace(/[^0-9a-z]/gi, '').toLowerCase(), turn = cTurn;
     if (!nums) return void (err.textContent = `Use numbers from 1 to ${EXAMS[set].list.length}, for example 1-5, 12.`);
     if (!pin) return void (err.textContent = 'Please enter the teacher PIN.');
     err.textContent = ''; go.disabled = true; go.textContent = 'Creating…';
