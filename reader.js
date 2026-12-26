@@ -8,7 +8,7 @@ const DECKS = [
   { year: '4th year', name: 'Skill: staining procedure', pdf: '1y88A4TH8bNtatfUGdzE8DzyctzFkcAVU', file: 'Lecture slides, update 2022' },
   { year: '5th year', name: 'CNS infection', pdf: '1GTKmDbqLHCuCO52QOebJmKIfwZgvwJMO', file: 'Full lecture slides' },
   { year: '5th year', d: 'cns', name: 'CNS infection: 4 slides', pdf: '1iio09iYVI4M0cZAsD9JZE3nn8pMTz45a', file: 'Lecture slides, short version' },
-  { year: '5th year', d: 'fever', name: 'Management of fever: content', pdf: '1e-0OLJTPD1goF0ctBVQLnw_P1bP3ab-1', file: 'Lecture slides, update 2026 (77 MB)' },
+  { year: '5th year', d: 'fever', name: 'Management of fever: content', pdf: '1uCeGZfdSuGfhf0zS4b9PFCT-mXO-7fxc', file: 'Lecture slides, update 2026 (7 MB)' },
   { year: '5th year', name: 'Management of fever: Q&amp;A', pdf: '1K1KDrPFXLmODruu0LnZ8hR61TP15GAe5', file: 'Questions and answers' },
   { year: 'General ID', name: 'Management of fever: General ID', pdf: '1xy0lUPm3o1slm44ZVp9OhhotyiXSGb9i', file: 'Questions and answers, update 2026' },
 ];
