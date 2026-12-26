@@ -123,3 +123,14 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 .dn button,.dn span{white-space:nowrap;font-size:calc(17px*min(var(--fs),1.12))}.dn .main,.dn .plain{padding:8px 4px}
 .bar .r{font-size:calc(9px + 6px*var(--fs))}.bar .t{font-size:calc(14px + 8px*var(--fs))}.edu{font-size:13px}
 .dh>button{white-space:nowrap;font-size:calc(17px*min(var(--fs),1.12))}
+/* live class */
+.exam[data-k=live]{grid-column:1/-1;background:#9b2c5a}
+.fld{display:block;margin-bottom:18px}.fld input{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit}.fld [name=code]{text-transform:uppercase;letter-spacing:.2em;font-weight:700}.fld [name=code]::placeholder{text-transform:none;letter-spacing:0;font-weight:400}.fld small{color:var(--mute)}
+.err{color:var(--bad);font-weight:600;margin:8px 0}.err:empty{display:none}.one1{grid-template-columns:1fr}
+.wait{padding:14px 16px;margin-bottom:16px;border-radius:12px;background:var(--tint)}
+.vote{position:relative;height:calc(26px*var(--fs));margin-top:6px;border-radius:6px;background:#e2ebec;overflow:hidden}.vote i{position:absolute;inset:0 auto 0 0;background:#9fd0d2}.right .vote i{background:#8fd0a8}.vote span{position:relative;padding:0 8px;font-size:calc(15px*var(--fs));line-height:calc(26px*var(--fs));font-weight:700}
+.lobby{display:grid;gap:16px;align-items:center;justify-items:center;text-align:center}.qr{width:min(72vw,46vh);background:#fff;padding:8px;border-radius:12px}.qr svg{display:block;width:100%;height:auto}
+.code{font-size:calc(46px*var(--fs));font-weight:800;letter-spacing:.12em;line-height:1.2;color:var(--teal)}.big1{font-size:calc(22px*var(--fs));margin-top:10px}
+.ctl{display:grid;gap:10px;margin-top:18px}.ctl .plain{margin:0}.ctl .sure{background:var(--orange);border-color:var(--orange);color:#fff}
+#info .lobby{padding:70px 16px 24px;width:100%;color:var(--ink);background:#fff;align-content:center}
+@media(min-width:900px){.host main{max-width:1240px;border:0;border-image:none;padding:0 28px 28px}.host .bar{margin:0 -28px 18px;padding-inline:28px}.host .room{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.host .lobby{grid-template-columns:auto 1fr;text-align:left;justify-items:start;gap:48px;padding:3vh 0}.host #info .lobby{grid-template-columns:1fr;justify-items:center}.host .ctl{grid-template-columns:2fr 1fr 1fr}.host .qr{width:min(40vw,58vh)}}

@@ -46,6 +46,7 @@ function fitTables() {
 }
 app.addEventListener('toggle', fitTables, true);
 addEventListener('resize', fitTables);
+addEventListener('hashchange', () => cBoot());
 function sizer() {
   const d = document.createElement('div'); d.className = 'ts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Text size');
   d.innerHTML = '<button type="button" aria-label="Smaller text">A−</button><button type="button" aria-label="Larger text">A+</button>';
@@ -64,9 +65,9 @@ function start(ns, all = ns) {
 
 function home() {
   run = null; save();
-  show(`<div class="intro"><h1 tabindex="-1">ID Clinic: Case Vignettes</h1><p class="sub">Choose an exam, or read the slides.</p><div class="exams">${Object.entries(EXAMS).map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button><button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button></div>
+  show(`<div class="intro"><h1 tabindex="-1">ID Clinic: Case Vignettes</h1><p class="sub">Choose an exam, or read the slides.</p><div class="exams">${Object.entries(EXAMS).map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button><button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button>${cUrl() ? '<button type="button" class="exam" data-k="live"><b>Live class</b><span>Join with the code from your teacher</span></button>' : ''}</div>
   <div class="notice"><p lang="th"><b>ใช้เพื่อการเรียนการสอนเท่านั้น</b></p><p>Images belong to their original authors and are used under the licence shown with each one. <button type="button" class="link" id="credits">Image credits</button></p></div></div>`);
-  on('.exam', el => el.dataset.k === 'vac' ? vMenu() : el.dataset.k === 'sl' ? sList() : setup(EXAMS[el.dataset.k]));
+  on('.exam', el => el.dataset.k === 'live' ? cHome() : el.dataset.k === 'vac' ? vMenu() : el.dataset.k === 'sl' ? sList() : setup(EXAMS[el.dataset.k]));
   document.getElementById('credits').addEventListener('click', credits);
 }
 
@@ -219,7 +220,7 @@ zoom.addEventListener('click', e => { if (e.target.tagName !== 'IMG') zoom.close
 
 // a reload keeps the same question and the same clock
 try { run = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
+if (cBoot()) ; else if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
 else if (run.vac) run.done ? vResult() : run.items[run.at].res ? vAnswer() : vAsk(true);
 else if (run.done) result();
 else if (run.items[run.at].res) answer();
