@@ -42,7 +42,7 @@ function cHome(msg) {
 async function cJoin(code) {
   cStop();
   const turn = cTurn;
-  history.replaceState(null, '', '#c=' + code);
+  history.replaceState(null, '', location.pathname + location.search + '#c=' + code);   // full path: year5/ has a base address
   let id = cGet(C_ID);
   if (!id) cPut(C_ID, id = 'p' + Array.from({ length: 11 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''));
   let me = cGet(C_MINE);

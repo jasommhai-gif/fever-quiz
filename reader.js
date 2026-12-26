@@ -23,7 +23,7 @@ function sList() {
   const year = y => { const all = DECKS.filter(g => g.year === y), read = all.filter(count);
     return `<section class="yr"><h2>${y}</h2>${read.length ? `<h3>Swipe to read here</h3>${read.map(g => `<button type="button" class="rd" data-d="${g.d}"><span><b>${g.name}</b><small>${count(g)} topics</small></span><i aria-hidden="true">›</i></button>`).join('')}` : ''}
     <h3>Download PDF</h3><ul class="pdfs">${all.map(g => `<li><a ${drive(g)}><span><b>${g.name}</b><small>${g.file}</small></span><i aria-hidden="true">↓</i></a></li>`).join('')}</ul></section>`; };
-  show(`<div class="intro"><h1 tabindex="-1">Lecture slides</h1>${[...new Set(DECKS.map(g => g.year))].map(year).join('')}
+  show(`<div class="intro"><h1 tabindex="-1">Lecture slides</h1>${(Y5 ? ['5th year'] : [...new Set(DECKS.map(g => g.year))]).map(year).join('')}
   <p class="sub">PDF files open in Google Drive.</p><button type="button" class="link" id="back">Back to the first page</button></div>`);
   app.querySelector('h1').focus({ preventScroll: true });
   on('.rd', el => sDeck(el.dataset.d));

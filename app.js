@@ -1,11 +1,12 @@
 'use strict';
 const LIMIT = 120;            // seconds for each question
 const FIRST = 50;             // General ID questions 1-50 are the year-5 set
-const EXAMS = {
+const Y5 = !!window.YEAR5;      // the page year5/ shows only what the 5th-year students need
+const EXAMS = Y5 ? { gen: { name: 'Management of fever', about: 'Year 5 essentials, questions 1–50', list: QUESTIONS.slice(0, FIRST) } } : {
   gen: { name: 'General ID', about: 'Management of fever', list: QUESTIONS },
   ie: { name: 'Infective endocarditis', about: 'Prophylaxis, diagnosis, medical and surgical care', list: IE_QUESTIONS },   // numbered from 1001
 };
-const KEY = 'fever-quiz-v1';
+const KEY = Y5 ? 'fever-quiz-y5' : 'fever-quiz-v1';
 const app = document.getElementById('app'), zoom = document.getElementById('zoom');
 const byN = new Map([...QUESTIONS, ...IE_QUESTIONS].map(q => [q.n, q]));
 const examOf = n => EXAMS[n > 1000 ? 'ie' : 'gen'];
@@ -58,14 +59,15 @@ function sizer() {
 }
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(el => el.addEventListener('click', () => fn(el)));
 
-function start(ns, all = ns) {
-  run = { all, items: shuffle(ns).map(n => ({ n, perm: shuffle([0, 1, 2, 3, 4]), pick: null, res: null })), at: 0, end: 0 };
+// fix: questions and choices stay in the order of the printed book
+function start(ns, all = ns, fix = !!(run && run.fix)) {
+  run = { all, fix, items: (fix ? ns : shuffle(ns)).map(n => ({ n, perm: fix ? [0, 1, 2, 3, 4] : shuffle([0, 1, 2, 3, 4]), pick: null, res: null })), at: 0, end: 0 };
   ask();
 }
 
 function home() {
   run = null; save();
-  show(`<div class="intro"><h1 tabindex="-1">ID Clinic: Case Vignettes</h1><p class="sub">Choose an exam, or read the slides.</p><div class="exams">${Object.entries(EXAMS).map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button><button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button>${cUrl() ? '<button type="button" class="exam" data-k="live"><b>Live class</b><span>Join with the code from your teacher</span></button>' : ''}</div>
+  show(`<div class="intro"><h1 tabindex="-1">${Y5 ? 'ID Clinic: 5th year' : 'ID Clinic: Case Vignettes'}</h1><p class="sub">${Y5 ? 'Join the live class, do the questions, or read the slides.' : 'Choose an exam, or read the slides.'}</p><div class="exams">${Object.entries(EXAMS).map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}${Y5 ? '' : '<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button>'}<button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button>${cUrl() ? '<button type="button" class="exam" data-k="live"><b>Live class</b><span>Join with the code from your teacher</span></button>' : ''}</div>
   <div class="notice"><p lang="th"><b>ใช้เพื่อการเรียนการสอนเท่านั้น</b></p><p>Images belong to their original authors and are used under the licence shown with each one. <button type="button" class="link" id="credits">Image credits</button></p></div></div>`);
   on('.exam', el => el.dataset.k === 'live' ? cHome() : el.dataset.k === 'vac' ? vMenu() : el.dataset.k === 'sl' ? sList() : setup(EXAMS[el.dataset.k]));
   document.getElementById('credits').addEventListener('click', credits);
@@ -73,7 +75,7 @@ function home() {
 
 // every image with its source; no diagnosis here, so the list gives no answers away
 function credits() {
-  const imgs = [...byN.values()].filter(q => q.img);
+  const imgs = Object.values(EXAMS).flatMap(e => e.list).filter(q => q.img);
   show(`<div class="intro"><h1 tabindex="-1">Image credits</h1><p class="sub">${imgs.length} images, listed by question number. For teaching and learning only.</p>
   <ul class="cred">${imgs.map(q => `<li><b>${examOf(q.n).name}, question ${q.n}</b>${esc(q.cap)}<br>${credit(q.credit)}</li>`).join('')}</ul>
   <button type="button" class="plain" id="back">Back to the exam list</button></div>`);
@@ -86,15 +88,16 @@ function setup(exam) {
   const radio = (name, v, label, small, on) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}><span>${label}${small ? `<small>${small}</small>` : ''}</span></label>`;
   show(`<div class="intro"><h1 tabindex="-1">${exam.name}</h1><p class="sub">${exam.about}</p>
   <form>${split ? `<fieldset><legend>Question set</legend><div class="pick">${radio('set', 'all', 'All questions', `Questions 1–${total}`, true)}${radio('set', 'first', 'Year 5 essentials', `Questions 1–${FIRST}`)}</div></fieldset>` : ''}
-  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i)).join('')}${radio('num', 0, split ? 'All' : `All ${total}`)}</div></fieldset>` : `<p class="sub">${total} questions</p>`}
-  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li><li>Questions and choices come in random order.</li><li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
+  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i && !Y5)).join('')}${radio('num', 0, split ? 'All' : `All ${total}`, '', Y5)}</div></fieldset>${Y5 ? `<fieldset><legend>Order</legend><div class="pick">${radio('order', 'book', 'As in the book', 'Question 1 first, choices A–E as printed', true)}${radio('order', 'random', 'Random', 'Questions and choices are mixed')}</div></fieldset>` : ''}` : `<p class="sub">${total} questions</p>`}
+  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li>${Y5 ? '' : '<li>Questions and choices come in random order.</li>'}<li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
   <button class="main">Start</button><button type="button" class="plain" id="back">Choose another exam</button></form></div>`);
   app.querySelector('h1').focus({ preventScroll: true });
   document.getElementById('back').addEventListener('click', home);
   app.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target), pool = exam.list.filter(q => f.get('set') !== 'first' || q.n <= FIRST).map(q => q.n);
-    start(shuffle(pool).slice(0, +f.get('num') || pool.length));
+    const fix = f.get('order') === 'book', ns = (fix ? pool : shuffle(pool)).slice(0, +f.get('num') || pool.length);
+    start(ns, ns, fix);
   });
 }
 
