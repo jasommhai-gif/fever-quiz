@@ -137,3 +137,4 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 /* whole words in tables: a table that would need broken words becomes a stack */
 .pg table:not(.stack){overflow-wrap:break-word}
 .topics .yes{background:var(--okbg);color:var(--ok)}
+.exam[data-k=y5]{grid-column:1/-1;background:#0b5563}

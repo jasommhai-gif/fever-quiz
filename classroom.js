@@ -145,7 +145,7 @@ function hSetup() {
   cStop();
   const radio = (name, v, label, on) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}><span>${label}</span></label>`;
   show(`<div class="intro"><h1 tabindex="-1">Start a class</h1><p class="sub">Show this page on the big screen. Students scan the QR code and answer on their phones.</p>
-  <form><fieldset><legend>Exam</legend><div class="pick">${Object.entries(EXAMS).map(([k, e], i) => radio('set', k, `${e.name} (1–${e.list.length})`, !i)).join('')}</div></fieldset>
+  <form><fieldset><legend>Exam</legend><div class="pick">${Object.entries(EXAMS).map(([k, e], i) => radio('set', k, `${e.name} (${e.fix ? `1–${e.list.length}, slide order` : `1–${e.list.length}`})`, !i)).join('')}</div></fieldset>
   <label class="fld"><b>Question numbers</b><input name="nums" value="1-50" autocomplete="off" inputmode="text"><small>For example 1-5, 12, 30. They are asked in this order.</small></label>
   <fieldset><legend>Time for each question</legend><div class="pick row">${[60, 90, 120].map(s => radio('secs', s, s + ' s', s === 120)).join('')}${radio('secs', 0, 'No limit')}</div></fieldset>
   <label class="fld"><b>Teacher PIN</b><input name="pin" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(cGet(C_PIN) || '')}"><small>It is in the “Teacher PIN” tab of your Google Sheet.</small></label>

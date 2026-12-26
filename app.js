@@ -2,6 +2,7 @@
 const LIMIT = 120;            // seconds for each question
 const FIRST = 50;             // General ID questions 1-50 are the year-5 set
 const EXAMS = {
+  y5: { name: '5th year: Management of fever', about: 'Questions 1–50 in the same order as the slides', list: QUESTIONS.slice(0, FIRST), fix: true },
   gen: { name: 'General ID', about: 'Management of fever', list: QUESTIONS },
   ie: { name: 'Infective endocarditis', about: 'Prophylaxis, diagnosis, medical and surgical care', list: IE_QUESTIONS },   // numbered from 1001
 };
@@ -46,7 +47,7 @@ function fitTables() {
 }
 app.addEventListener('toggle', fitTables, true);
 addEventListener('resize', fitTables);
-addEventListener('hashchange', () => cBoot());
+addEventListener('hashchange', () => { if (!cBoot()) year5(); });
 function sizer() {
   const d = document.createElement('div'); d.className = 'ts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Text size');
   d.innerHTML = '<button type="button" aria-label="Smaller text">A−</button><button type="button" aria-label="Larger text">A+</button>';
@@ -58,8 +59,9 @@ function sizer() {
 }
 const on = (sel, fn) => app.querySelectorAll(sel).forEach(el => el.addEventListener('click', () => fn(el)));
 
-function start(ns, all = ns) {
-  run = { all, items: shuffle(ns).map(n => ({ n, perm: shuffle([0, 1, 2, 3, 4]), pick: null, res: null })), at: 0, end: 0 };
+// fix: questions and choices stay in the order of the printed book
+function start(ns, all = ns, fix = !!(run && run.fix)) {
+  run = { all, fix, items: (fix ? ns : shuffle(ns)).map(n => ({ n, perm: fix ? [0, 1, 2, 3, 4] : shuffle([0, 1, 2, 3, 4]), pick: null, res: null })), at: 0, end: 0 };
   ask();
 }
 
@@ -81,20 +83,29 @@ function credits() {
   document.getElementById('back').addEventListener('click', home);
 }
 
+// the link .../#year5 opens the 5th-year set
+function year5() {
+  if (location.hash !== '#year5') return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  run = null; setup(EXAMS.y5);
+  return true;
+}
+
 function setup(exam) {
-  const total = exam.list.length, split = exam === EXAMS.gen && total > FIRST, sizes = [10, 20, 50].filter(n => n < total);
+  const total = exam.list.length, sizes = [10, 20, 50].filter(n => n < total);
   const radio = (name, v, label, small, on) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}><span>${label}${small ? `<small>${small}</small>` : ''}</span></label>`;
   show(`<div class="intro"><h1 tabindex="-1">${exam.name}</h1><p class="sub">${exam.about}</p>
-  <form>${split ? `<fieldset><legend>Question set</legend><div class="pick">${radio('set', 'all', 'All questions', `Questions 1–${total}`, true)}${radio('set', 'first', 'Year 5 essentials', `Questions 1–${FIRST}`)}</div></fieldset>` : ''}
-  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i)).join('')}${radio('num', 0, split ? 'All' : `All ${total}`)}</div></fieldset>` : `<p class="sub">${total} questions</p>`}
-  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li><li>Questions and choices come in random order.</li><li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
+  <form>
+  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i && !exam.fix)).join('')}${radio('num', 0, `All ${total}`, '', exam.fix)}</div></fieldset>` : `<p class="sub">${total} questions</p>`}
+  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li><li>${exam.fix ? 'Questions 1–50 and choices A–E are in the same order as the slides.' : 'Questions and choices come in random order.'}</li><li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
   <button class="main">Start</button><button type="button" class="plain" id="back">Choose another exam</button></form></div>`);
   app.querySelector('h1').focus({ preventScroll: true });
   document.getElementById('back').addEventListener('click', home);
   app.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
-    const f = new FormData(e.target), pool = exam.list.filter(q => f.get('set') !== 'first' || q.n <= FIRST).map(q => q.n);
-    start(shuffle(pool).slice(0, +f.get('num') || pool.length));
+    const f = new FormData(e.target), pool = exam.list.map(q => q.n);
+    const fix = !!exam.fix, ns = (fix ? pool : shuffle(pool)).slice(0, +f.get('num') || pool.length);
+    start(ns, ns, fix);
   });
 }
 
@@ -202,7 +213,7 @@ function topics() {
 function result() {
   run.done = true; save();
   const n = run.items.length, s = score(), t = run.items.filter(i => i.res === 'time').length, miss = run.items.filter(i => i.res !== 'ok').map(i => i.n);
-  show(`<div class="intro"><h1 tabindex="-1">Your score</h1><p class="sub">${examOf(run.items[0].n).name}</p><p class="score">${s}<small> / ${n}</small></p><p class="tally"><b>You scored ${s} out of ${n} (${Math.round(100 * s / n)}%).</b><br>${s} correct, ${n - s - t} wrong, ${t} out of time.</p>
+  show(`<div class="intro"><h1 tabindex="-1">Your score</h1><p class="sub">${(run.fix ? EXAMS.y5 : examOf(run.items[0].n)).name}</p><p class="score">${s}<small> / ${n}</small></p><p class="tally"><b>You scored ${s} out of ${n} (${Math.round(100 * s / n)}%).</b><br>${s} correct, ${n - s - t} wrong, ${t} out of time.</p>
   <button type="button" class="main" id="restart">Restart this exam</button>${miss.length ? `<button type="button" class="plain" id="again">Only the ${miss.length} missed</button>` : ''}<button type="button" class="plain" id="new">Choose another exam</button>
   ${topics()}
   <h2>Review the answers</h2><ul class="list">${run.items.map((i, k) => `<li><button type="button" data-k="${k}"><b class="${i.res === 'ok' ? 'ok' : 'no'}">${{ ok: 'Correct', no: 'Wrong', time: 'Time’s up' }[i.res]}</b><span class="clip">${esc(byN.get(i.n).dx || byN.get(i.n).stem)}</span></button></li>`).join('')}</ul></div>`);
@@ -222,7 +233,7 @@ zoom.addEventListener('click', e => { if (e.target.tagName !== 'IMG') zoom.close
 try { run = JSON.parse(localStorage.getItem(KEY)); localStorage.removeItem('fever-quiz-v1'); } catch (e) {}
 // an old round is not opened again: the first page comes instead
 if (run && !(run.end > Date.now() - 15 * 6e4)) run = null;
-if (cBoot()) ; else if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
+if (cBoot() || year5()) ; else if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
 else if (run.vac) run.done ? vResult() : run.items[run.at].res ? vAnswer() : vAsk(true);
 else if (run.done) result();
 else if (run.items[run.at].res) answer();
