@@ -42,7 +42,7 @@ function cHome(msg) {
 async function cJoin(code) {
   cStop();
   const turn = cTurn;
-  history.replaceState(null, '', location.pathname + location.search + '#c=' + code);   // full path: year5/ has a base address
+  history.replaceState(null, '', location.pathname + location.search + '#c=' + code);
   let id = cGet(C_ID);
   if (!id) cPut(C_ID, id = 'p' + Array.from({ length: 11 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''));
   let me = cGet(C_MINE);
@@ -195,7 +195,7 @@ function hShow(h, r, msg) {
   const ctl = b => `<p class="err" role="alert">${esc(msg || '')}</p><div class="ctl">${b}</div>`;
   const head = `<div class="bar"><div class="r"><span>Class <b>${h.code}</b>${n ? ` · Question ${h.at} of ${h.list.length}` : ''}</span><span class="t"></span><span class="s" id="cnt"></span></div></div>`;
   if (h.phase === 'end') {
-    show(`<div class="intro"><h1 tabindex="-1">Class results</h1><p class="sub">Class ${h.code}. Every answer is also in the Google Sheet.</p><table class="topics"><thead><tr><th>Question</th><th>Answers</th><th>Correct</th></tr></thead><tbody>${h.list.slice(0, h.at).map(k => { const c = h.res[k] || [0, 0, 0, 0, 0], t = c.reduce((a, b) => a + b, 0), x = byN.get(k); return `<tr><td>${cNo(k)}. ${esc(x.dx || x.topic || '')}</td><td>${t}</td><td><b>${t ? Math.round(100 * c[x.ans] / t) + '%' : '–'}</b></td></tr>`; }).join('')}</tbody></table><button type="button" class="main" id="new">Start another class</button><button type="button" class="plain" id="back">Back to the first page</button></div>`);
+    show(`<div class="intro"><h1 tabindex="-1">Class results</h1><p class="sub">Class ${h.code}. How many students chose each answer; the correct one is green. Every answer is also in the Google Sheet.</p><table class="topics"><thead><tr><th>Question</th>${[...L5].map(x => `<th>${x}</th>`).join('')}<th>Correct</th></tr></thead><tbody>${h.list.slice(0, h.at).map(k => { const c = h.res[k] || [0, 0, 0, 0, 0], t = c.reduce((a, b) => a + b, 0), x = byN.get(k); return `<tr><td>${cNo(k)}. ${esc(x.dx || x.topic || '')}</td>${c.map((v, i) => i === x.ans ? `<td class="yes"><b>${v}</b></td>` : `<td>${v}</td>`).join('')}<td><b>${t ? Math.round(100 * c[x.ans] / t) + '%' : '–'}</b></td></tr>`; }).join('')}</tbody></table><button type="button" class="main" id="new">Start another class</button><button type="button" class="plain" id="back">Back to the first page</button></div>`);
     const leave = f => () => { cPut(C_HOST, null); document.documentElement.classList.remove('host'); f(); };
     document.getElementById('new').addEventListener('click', leave(hSetup)); document.getElementById('back').addEventListener('click', leave(home));
     return;
