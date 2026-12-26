@@ -10,7 +10,7 @@ const cStop = () => { clearTimeout(cTimer); clearInterval(cClock); cTurn++; };
 const cNo = n => n > 1000 ? n - 1000 : n;
 
 async function cSend(body) {
-  const get = !body.a, u = cUrl() + (get ? `?c=${encodeURIComponent(body.c)}&t=${Date.now()}` : '');
+  const get = !body.a, u = cUrl() + (get ? `?code=${encodeURIComponent(body.c)}&t=${Date.now()}` : '');
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
   try {
     // plain text: a JSON content type would need a preflight, which Apps Script does not answer
