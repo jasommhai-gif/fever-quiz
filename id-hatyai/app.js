@@ -190,3 +190,19 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
 const vpm=document.querySelector('meta[name=viewport]'),vp0=vpm.content;
 document.addEventListener('focusout',e=>{if(!e.target.matches||!e.target.matches('input,select,textarea'))return;setTimeout(()=>{if(document.activeElement&&document.activeElement.matches('input,select,textarea'))return;if(window.visualViewport&&visualViewport.scale<=1.01)return;vpm.content=vp0+',maximum-scale=1';setTimeout(()=>{vpm.content=vp0},400)},50)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+
+// One button to put the app on the home screen. Android and desktop Chrome, Edge and Samsung Internet hand the page an install prompt;
+// an iPhone does not allow that, so the steps are shown. LINE and Facebook open links in their own browser, which can't install.
+(()=>{const b=$('inst'),h=$('insth'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let ask=null;
+ const here=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(here||window.NOSITE)return;b.hidden=false;
+ const say=t=>{h.innerHTML=t;h.hidden=false;h.scrollIntoView({block:'nearest'})},ol=(...l)=>'<ol>'+l.map(x=>`<li>${x}</li>`).join('')+'</ol>';
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+ window.addEventListener('appinstalled',()=>{b.hidden=true;say('<b>ติดตั้งแล้ว</b> เปิดจากไอคอน ID Hatyai ที่หน้าจอได้เลย')});
+ b.addEventListener('click',async()=>{
+  if(ask){const e=ask;ask=null;e.prompt();const r=await e.userChoice;if(r.outcome!=='accepted')say('ยังไม่ได้ติดตั้ง ถ้าเปลี่ยนใจ เปิดหน้านี้ใหม่แล้วกดปุ่มอีกครั้ง');return}
+  if(/\bLine\//.test(ua)){location.href=location.origin+location.pathname+'?openExternalBrowser=1';return}
+  if(/FBAN|FBAV|Instagram/.test(ua))say('เปิดอยู่ในแอปอื่น ติดตั้งจากตรงนี้ไม่ได้ กดเมนู ⋯ แล้วเลือก <b>เปิดในเบราว์เซอร์</b> จากนั้นกดปุ่มนี้อีกครั้ง');
+  else if(ios)say('<b>iPhone / iPad</b> ทำครั้งเดียว'+ol('กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)','เลื่อนลง เลือก <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)','กด <b>เพิ่ม</b>'));
+  else if(/SamsungBrowser/.test(ua))say('<b>Samsung Internet</b>'+ol('กดเมนู ☰ มุมล่างขวา','เลือก <b>เพิ่มหน้าไปยัง</b> (Add page to)','เลือก <b>หน้าจอหลัก</b> (Home screen)'));
+  else if(/Android/.test(ua))say('<b>Android</b> ถ้าเคยติดตั้งแล้วจะมีไอคอน ID Hatyai อยู่ในเครื่อง ถ้ายังไม่มี'+ol('กดเมนู ⋮ มุมขวาบนของ Chrome','เลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b>'));
+  else say('เปิดเว็บนี้ในมือถือ แล้วกดปุ่มนี้ หรือในคอมฯ ใช้ Chrome หรือ Edge แล้วกดไอคอนติดตั้งในช่องที่อยู่เว็บ')});})();
