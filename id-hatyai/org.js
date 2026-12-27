@@ -36,14 +36,9 @@ const ORG=[
  ['Brucella','','<b>Doxycycline</b> ร่วมกับ rifampicin หรือ aminoglycoside','โทรหาแพทย์ ID และแจ้งแล็บทันที เพราะติดเจ้าหน้าที่แล็บได้ ถามประวัติสัมผัสแพะหรือดื่มนมดิบ'],
  ['Gram-negative ที่พบน้อย','Agrobacterium, Bordetella, Kerstersia','ให้ยาตามตำแหน่งติดเชื้อและความรุนแรงก่อน','ข้อมูลน้อยเกินกว่าจะแนะนำยาเฉพาะเชื้อ']]],
 ['ยีสต์',[
- ['Candida ใน blood','C. albicans, C. tropicalis, C. parapsilosis, C. orthopsilosis, C. dubliniensis, Yeast with budding','<b>Micafungin</b> 100 mg q24h (ต้องขอใบ จ2)<br>ระหว่างรอ: '+AMB+' หรือ <b>Fluconazole</b> 800 mg แล้ว 400 mg q24h ถ้าอาการคงที่และไม่เคยได้ azole','ถอดสายสวน เจาะ hemoculture ซ้ำทุกวัน ตรวจตา และให้ยาอย่างน้อย 14 วันหลัง hemoculture ไม่ขึ้น','fluconazole S: albicans 99%, tropicalis 92%, parapsilosis 90% (แล็บทดสอบเฉพาะบางราย)'],
- ['Candida ใน urine หรือ sputum','','<b>ส่วนใหญ่ไม่ต้องให้ยา</b> ถอดหรือเปลี่ยนสายสวน','ให้ยาเมื่อมีอาการ neutropenia หรือจะทำหัตถการทางเดินปัสสาวะ'],
- ['Candida ที่ fluconazole ไม่ได้ผล','C. glabrata (Nakaseomyces), C. krusei (Pichia kudriavzevii), C. duobushaemulonis','<b>Micafungin</b> 100 mg q24h (ใบ จ2) หรือ '+AMB,'C. krusei ดื้อ fluconazole โดยธรรมชาติ C. duobushaemulonis มักดื้อ amphotericin B ด้วย','C. glabrata: micafungin S 100%, amphotericin B 100%'],
- ['Candida auris','','<b>Micafungin</b> 100 mg q24h (ใบ จ2)','แยกผู้ป่วยและแจ้งทีม IC ทันที'],
  ['Trichosporon','T. asahii, T. inkin','<b>Voriconazole</b> (ใบ จ2) 6 mg/kg q12h 2 ครั้ง แล้ว 4 mg/kg q12h','<b>Micafungin ใช้ไม่ได้</b> (ดื้อโดยธรรมชาติ) ใน urine มักเป็น colonization'],
- ['Cryptococcus','C. neoformans, encapsulated yeast','<b>Amphotericin B</b> 1 mg/kg/วัน ร่วมกับ <b>Flucytosine</b> 25 mg/kg q6h (ปรับตามไต) 2 สัปดาห์','ถ้าไม่มี flucytosine ใช้ fluconazole 800–1,200 mg/วัน แทน ผู้ที่ไม่ใช่ HIV และไม่ได้ปลูกถ่ายอวัยวะ ให้อย่างน้อย 4 สัปดาห์ ตรวจ CSF, opening pressure และ anti-HIV Micafungin ใช้ไม่ได้ (C. laurentii พบน้อย ดูว่าเป็นเชื้อจริงไหม)'],
  ['Rhodotorula / Kodamaea','R. species, K. ohmeri',AMB,'Rhodotorula ดื้อ fluconazole และ micafungin ถอดสายสวน'],
- ['Yeast, not C. albicans','','รักษาแบบ Candida ถ้าขึ้นใน blood','ขอให้แล็บแยกชนิดต่อ']]],
+]],
 ['ราและรา 2 รูป',[
  ['Aspergillus','septate hyphae','<b>Voriconazole</b> (ใบ จ2) 6 mg/kg q12h 2 ครั้ง แล้ว 4 mg/kg q12h','ใน sputum แยก colonization ก่อนด้วย CT และ galactomannan'],
  ['Fusarium','','<b>Voriconazole</b> (ใบ จ2) และ/หรือ <b>Amphotericin B</b> 1 mg/kg/วัน','ถ้าเป็นกระจกตาอักเสบ ปรึกษาจักษุแพทย์'],
