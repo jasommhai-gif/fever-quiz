@@ -41,7 +41,7 @@ const ORG=[
  ['Candida ที่ fluconazole ไม่ได้ผล','C. glabrata (Nakaseomyces), C. krusei (Pichia kudriavzevii), C. duobushaemulonis','<b>Micafungin</b> 100 mg q24h (ใบ จ2) หรือ '+AMB,'C. krusei ดื้อ fluconazole โดยธรรมชาติ C. duobushaemulonis มักดื้อ amphotericin B ด้วย','C. glabrata: micafungin S 100%, amphotericin B 100%'],
  ['Candida auris','','<b>Micafungin</b> 100 mg q24h (ใบ จ2)','แยกผู้ป่วยและแจ้งทีม IC ทันที'],
  ['Trichosporon','T. asahii, T. inkin','<b>Voriconazole</b> (ใบ จ2) 6 mg/kg q12h 2 ครั้ง แล้ว 4 mg/kg q12h','<b>Micafungin ใช้ไม่ได้</b> (ดื้อโดยธรรมชาติ) ใน urine มักเป็น colonization'],
- ['Cryptococcus','C. neoformans, encapsulated yeast','<b>Amphotericin B</b> 1 mg/kg/วัน ร่วมกับ <b>Fluconazole</b> 800–1,200 mg/วัน 2 สัปดาห์','ตรวจ CSF, opening pressure และ anti-HIV Micafungin ใช้ไม่ได้ (C. laurentii พบน้อย ดูว่าเป็นเชื้อจริงไหม)'],
+ ['Cryptococcus','C. neoformans, encapsulated yeast','<b>Amphotericin B</b> 1 mg/kg/วัน ร่วมกับ <b>Flucytosine</b> 25 mg/kg q6h (ปรับตามไต) 2 สัปดาห์','ถ้าไม่มี flucytosine ใช้ fluconazole 800–1,200 mg/วัน แทน ผู้ที่ไม่ใช่ HIV และไม่ได้ปลูกถ่ายอวัยวะ ให้อย่างน้อย 4 สัปดาห์ ตรวจ CSF, opening pressure และ anti-HIV Micafungin ใช้ไม่ได้ (C. laurentii พบน้อย ดูว่าเป็นเชื้อจริงไหม)'],
  ['Rhodotorula / Kodamaea','R. species, K. ohmeri',AMB,'Rhodotorula ดื้อ fluconazole และ micafungin ถอดสายสวน'],
  ['Yeast, not C. albicans','','รักษาแบบ Candida ถ้าขึ้นใน blood','ขอให้แล็บแยกชนิดต่อ']]],
 ['ราและรา 2 รูป',[

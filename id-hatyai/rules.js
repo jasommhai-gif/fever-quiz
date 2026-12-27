@@ -27,7 +27,7 @@ const dl=k=>DL[k].filter(x=>x[1]).map(([t,u])=>`<a class="dlb" href="https://dri
 // Where each form is on the hospital's own web page (from the person's screenshots, 27 Dec 2569): [heading, file]; pictures at_*.webp
 const AT={ra:['เอกสาร/อื่นๆ','ใบประกอบการสั่งใช้ยา RA (Update 10/63)'],ab:['เอกสารงานเภสัชกรรม','ใบประกอบ Antibiotic 2569'],dl:['เอกสารงานเภสัชกรรม','Download เอกสาร'],vg:['เอกสารงานเภสัชกรรม','จ2_Valganciclovir_CMV_69']};
 const WHERE=k=>['green','yellow','blue'].includes(k)?'ra':k==='vgcv'?'vg':['lnz','vcz','pos','lamb','mica'].includes(k)?'dl':'ab';
-const see=(...k)=>`<div class="see">${k.map(x=>`<button type="button" data-c="f" data-form="${x}">ดูตัวอย่าง: ${FORM[x][0]}</button>${dl(x)}`).join('')}<button type="button" class="how" data-c="f" data-how="${k.join()}">โหลดใบได้จากคอมฯ ทุกเครื่องใน รพ. ดูว่าอยู่ตรงไหน</button></div>`;
+const see=(...k)=>`<div class="see">${k.map(x=>`<button type="button" data-c="f" data-form="${x}">กดดูตัวอย่าง: ${FORM[x][0]}</button>${dl(x)}`).join('')}<button type="button" class="how" data-c="f" data-how="${k.join()}">กดดูวิธีโหลดใบจากคอมฯ ใน รพ.</button></div>`;
 const OUT='ต้องใช้ใบขอนำยาไปฉีดนอก รพ. ส่งห้องเลขาอายุรกรรม แจ้งว่าด่วน',NOFORM='ไม่ต้องใช้ใบขอนำยาออก',NOOUT='ห้ามนำออกนอก รพ.';
 const RA=n=>({n,g:'RA',use:'ใช้ได้ 5 วันแรก (ใบ RA สีเขียว)',more:'ต่ออีก 9 วัน รวม 14 วัน ใช้ใบสีเหลือง เกิน 14 วันใช้ใบสีฟ้า',home:OUT,f:['yellow','blue']});
 const STAFF='<b>ไม่ต้องรายงาน staff ทุกราย</b> ตัดสินใจสั่งแล้วส่งใบอนุมัติได้เลย แต่<b>ต้องทับชื่ออาจารย์ (Staff) ในใบ</b>';
