@@ -137,4 +137,5 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 /* whole words in tables: a table that would need broken words becomes a stack */
 .pg table:not(.stack){overflow-wrap:break-word}
 .topics .yes{background:var(--okbg);color:var(--ok)}
-.exam[data-k=y5]{grid-column:1/-1;background:#0b5563}
+.bk{width:auto;min-height:48px;margin:0 0 14px;padding:8px 20px}.pdfs~.bk,.tops~.bk,.sub~.bk{width:100%;margin:14px 0 0}
+.dh>button{margin-left:0;border-radius:12px;background:var(--teal);color:#fff}.dh{padding-bottom:4px}

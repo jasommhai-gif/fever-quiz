@@ -2,6 +2,7 @@
 const LIMIT = 120;            // seconds for each question
 const FIRST = 50;             // General ID questions 1-50 are the year-5 set
 const EXAMS = {
+  // the 50 questions chosen for teaching, never shuffled: first choice in Live class, and a set inside General ID
   y5: { name: '5th year: Management of fever', about: 'Questions 1–50 in the same order as the slides', list: QUESTIONS.slice(0, FIRST), fix: true },
   gen: { name: 'General ID', about: 'Management of fever', list: QUESTIONS },
   ie: { name: 'Infective endocarditis', about: 'Prophylaxis, diagnosis, medical and surgical care', list: IE_QUESTIONS },   // numbered from 1001
@@ -47,7 +48,7 @@ function fitTables() {
 }
 app.addEventListener('toggle', fitTables, true);
 addEventListener('resize', fitTables);
-addEventListener('hashchange', () => { if (!cBoot()) year5(); });
+addEventListener('hashchange', () => cBoot());
 function sizer() {
   const d = document.createElement('div'); d.className = 'ts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Text size');
   d.innerHTML = '<button type="button" aria-label="Smaller text">A−</button><button type="button" aria-label="Larger text">A+</button>';
@@ -67,7 +68,7 @@ function start(ns, all = ns, fix = !!(run && run.fix)) {
 
 function home() {
   run = null; save();
-  show(`<div class="intro"><h1 tabindex="-1">ID Clinic: Case Vignettes</h1><p class="sub">Choose an exam, or read the slides.</p><div class="exams">${Object.entries(EXAMS).map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button><button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button>${cUrl() ? '<button type="button" class="exam" data-k="live"><b>Live class</b><span>Answer A–E together and see the class summary</span></button>' : ''}</div>
+  show(`<div class="intro"><h1 tabindex="-1">ID Clinic: Case Vignettes</h1><p class="sub">Choose an exam, or read the slides.</p><div class="exams">${Object.entries(EXAMS).filter(([k]) => k !== 'y5').map(([k, e]) => `<button type="button" class="exam" data-k="${k}"><b>${e.name}</b><span>${e.about}</span><small>${e.list.length} questions</small></button>`).join('')}<button type="button" class="exam" data-k="vac"><b>Vaccine self-test</b><span>Which vaccines does this patient need?</span><small>Random patients</small></button><button type="button" class="exam" data-k="sl"><b>Lecture slides</b><span>Key points, swipe to read</span><small>${SLIDES.length} topics</small></button>${cUrl() ? '<button type="button" class="exam" data-k="live"><b>Live class</b><span>Answer A–E together and see the class summary</span></button>' : ''}</div>
   <div class="notice"><p lang="th"><b>ใช้เพื่อการเรียนการสอนเท่านั้น</b></p><p>Images belong to their original authors and are used under the licence shown with each one. <button type="button" class="link" id="credits">Image credits</button></p></div></div>`);
   on('.exam', el => el.dataset.k === 'live' ? cHome() : el.dataset.k === 'vac' ? vMenu() : el.dataset.k === 'sl' ? sList() : setup(EXAMS[el.dataset.k]));
   document.getElementById('credits').addEventListener('click', credits);
@@ -83,28 +84,20 @@ function credits() {
   document.getElementById('back').addEventListener('click', home);
 }
 
-// the link .../#year5 opens the 5th-year set
-function year5() {
-  if (location.hash !== '#year5') return false;
-  history.replaceState(null, '', location.pathname + location.search);
-  run = null; setup(EXAMS.y5);
-  return true;
-}
-
 function setup(exam) {
-  const total = exam.list.length, sizes = [10, 20, 50].filter(n => n < total);
+  const total = exam.list.length, split = exam === EXAMS.gen, sizes = [10, 20, 50].filter(n => n < total);
   const radio = (name, v, label, small, on) => `<label><input type="radio" name="${name}" value="${v}"${on ? ' checked' : ''}><span>${label}${small ? `<small>${small}</small>` : ''}</span></label>`;
   show(`<div class="intro"><h1 tabindex="-1">${exam.name}</h1><p class="sub">${exam.about}</p>
-  <form>
-  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i && !exam.fix)).join('')}${radio('num', 0, `All ${total}`, '', exam.fix)}</div></fieldset>` : `<p class="sub">${total} questions</p>`}
-  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li><li>${exam.fix ? 'Questions 1–50 and choices A–E are in the same order as the slides.' : 'Questions and choices come in random order.'}</li><li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
+  <form>${split ? `<fieldset><legend>Question set</legend><div class="pick">${radio('set', 'all', 'All questions', `1–${total}, random order`, true)}${radio('set', 'first', '5th year', `1–${FIRST}, same order as the slides`)}</div></fieldset>` : ''}
+  ${sizes.length ? `<fieldset><legend>How many?</legend><div class="pick row">${sizes.map((n, i) => radio('num', n, n, '', !i)).join('')}${radio('num', 0, split ? 'All' : `All ${total}`)}</div></fieldset>` : `<p class="sub">${total} questions</p>`}
+  <ul class="rules"><li>${LIMIT} seconds for each question. When time runs out, the answer is shown and you get no point.</li><li>Questions and choices come in random order${split ? ', except in the 5th year set' : ''}.</li><li>Choose an answer, then tap Submit answer. You can change it until you submit.</li><li>One point for each correct answer.</li></ul>
   <button class="main">Start</button><button type="button" class="plain" id="back">Choose another exam</button></form></div>`);
   app.querySelector('h1').focus({ preventScroll: true });
   document.getElementById('back').addEventListener('click', home);
   app.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
-    const f = new FormData(e.target), pool = exam.list.map(q => q.n);
-    const fix = !!exam.fix, ns = (fix ? pool : shuffle(pool)).slice(0, +f.get('num') || pool.length);
+    const f = new FormData(e.target), fix = f.get('set') === 'first', pool = (fix ? EXAMS.y5 : exam).list.map(q => q.n);
+    const ns = (fix ? pool : shuffle(pool)).slice(0, +f.get('num') || pool.length);
     start(ns, ns, fix);
   });
 }
@@ -233,7 +226,7 @@ zoom.addEventListener('click', e => { if (e.target.tagName !== 'IMG') zoom.close
 try { run = JSON.parse(localStorage.getItem(KEY)); localStorage.removeItem('fever-quiz-v1'); } catch (e) {}
 // an old round is not opened again: the first page comes instead
 if (run && !(run.end > Date.now() - 15 * 6e4)) run = null;
-if (cBoot() || year5()) ; else if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
+if (cBoot()) ; else if (!run || !Array.isArray(run.items) || !run.items.length || !run.items.every(i => run.vac ? i.p && V_RISK[i.p.risk] : byN.has(i.n))) home();
 else if (run.vac) run.done ? vResult() : run.items[run.at].res ? vAnswer() : vAsk(true);
 else if (run.done) result();
 else if (run.items[run.at].res) answer();
