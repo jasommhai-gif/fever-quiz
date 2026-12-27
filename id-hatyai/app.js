@@ -101,6 +101,10 @@ function okDrug(d){const a=age(),neo=a!==null&&a<=28/365.25,p=S.src;
  if(p==='URINE'&&['TGC','DA','LNZ','CLOX','PEN'].includes(d))return false;if((p==='BLOOD'||p==='PD')&&d==='TGC')return false;
  if(a<18&&(FQ.includes(d)||d==='TGC'))return false;if(neo&&['CRO','SXT'].includes(d))return false;
  if(S.preg&&S.sex==='F'&&[...FQ,...AG,'TGC','COL','SXT'].includes(d))return false;if(S.all&&(PCN.includes(d)||CEPH.includes(d)))return false;
+ if(d==='TZP'&&p==='URINE'&&S.ons==='C')return false; // never for a community UTI (person's ruling 2026-12-27 13:58)
+ // Community, recommendations only (person, 27 Dec 13:59): no Tazocin, and no vancomycin (95% of community S. aureus is MSSA).
+ // Vancomycin stays for a severe beta-lactam allergy and for PD peritonitis (ISPD 2022).
+ if(S.ons==='C'&&!S.all&&!S.manual&&(d==='TZP'||(d==='VA'&&p!=='PD')))return false;
  const k=crcl(),c=RRT()?0:k===null?999:k;if(c<50&&AG.includes(d))return false;return !(c<15&&(d==='SXT'||(d==='IPM'&&!RRT())));}
 // Only regimens used in practice are ever recommended; any pair can still be looked up by hand.
 const ANTI=['SCFP','TZP','IPM','MEM'],MAIN=['CRO','CAZ','SCFP','TZP','ETP','IPM','MEM'];
@@ -139,13 +143,24 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  else if(ad&&p==='PD'&&g0&&!S.all&&okDrug('CAZ')){gl='PD peritonitis: ISPD 2022';const z=mk(['CFZ','CAZ']),v=mk(['VA','CAZ']);rat=v.p-z.p>10?v:z;
   more='ให้ทาง IP เป็นหลัก ถ้ามี sepsis ให้ทาง IV · ให้ nystatin กินป้องกันเชื้อราระหว่างได้ยาปฏิชีวนะ';}
  else if(ad&&p==='URINE'&&!gpos()){gl='Complicated UTI: IDSA 2025';}
- else if(a<=28/365.25&&C&&p==='BLOOD'&&!gpos()&&okPair(['AMP','AK'])){gl='ทารกแรกเกิด';rat=mk(['AMP','AK'],{n:'ทารกแรกเกิดเป็นข้อยกเว้นที่ใช้ aminoglycoside เป็นตัวแรก'});}
+ else if(a<=28/365.25&&C&&(p==='BLOOD'||p==='URINE')&&!gpos()&&okPair(['AMP','AK'])){gl='ทารกแรกเกิด';rat=mk(['AMP','AK'],{n:'ทารกแรกเกิดเป็นข้อยกเว้นที่ใช้ aminoglycoside เป็นตัวแรก'});}
+ // Community, no severe allergy: ceftriaxone first for every ward, age and sex, even where it covers only about half of the
+ // positive cultures; the percentage is shown and the note says when to go wider. Adult pneumonia and PD follow their guidelines above.
+ if(C&&!S.all&&!gpos()&&S.gram!=='GND'&&p!=='PD'&&!(ad&&p==='SPUTUM')&&cro){const e=okDrug('ETP')?cov(c,['ETP']):0;
+  rat=mk(['CRO'],{n:'ตัวเลขคิดเฉพาะรายที่เพาะเชื้อขึ้น'+(p==='URINE'?' เชื้อที่ไม่ครอบคลุมส่วนใหญ่เป็น ESBL และ Enterococcus':'')+(p==='PUS'?'<br><b>ฝีหรือ cellulitis ที่คิดถึง S. aureus หรือ Streptococcus:</b> cefazolin หรือ cloxacillin':'')
+   +(e>cro.p&&p!=='SPUTUM'?`<br><b>เคยพบเชื้อ ESBL หรือนอน รพ. หรือได้ยาปฏิชีวนะใน 90 วัน:</b> Ertapenem (${e}%)`:'')+'<br>ส่งเพาะเชื้อก่อนให้ยา และปรับตามผล'});}
+ if(C&&!S.all&&!ad&&p==='PD'&&g0&&okDrug('CAZ')){gl='PD peritonitis: ISPD';rat=mk(['CFZ','CAZ'],{n:'ให้ทาง IP เป็นหลัก'});}
+ if(C&&!S.all&&a<=28/365.25&&['SPUTUM','FLUID','PUS'].includes(p)&&!gpos()&&S.gram!=='GND'&&okDrug('CAZ')){gl='ทารกแรกเกิด';rat=mk([p==='PUS'?'CLOX':'AMP','CAZ']);}
+ if(C&&!S.all&&p!=='PD'&&S.gram==='GPC'){const d=p==='URINE'?'CFZ':'CLOX',m='เสี่ยง MRSA (เคยพบ MRSA ล้างไต มีสายสวนหรือลิ้นหัวใจเทียม หรือนอน รพ. ใน 90 วัน): เพิ่ม vancomycin และปรึกษา ID';
+  rat=mk([d],{n:(d==='CLOX'?'<b>หรือ Cefazolin</b> ':'<b>หรือ Cloxacillin</b> ')+dose(d==='CLOX'?'CFZ':'CLOX')+(p==='BLOOD'?'<br>S. aureus จาก community ใน blood ของ รพ. เป็น MSSA 95% ตัวเลขข้างบนต่ำกว่าเพราะรวม CoNS ซึ่งมักปนเปื้อน':'')});max=mk([d],{n:m});}
+ if(C&&!S.all&&p!=='PD'&&S.gram==='CHAIN'&&!(ad&&p==='SPUTUM')&&okDrug('AMP')){rat=mk(['AMP']);max=mk(['AMP'],{n:'สงสัย Enterococcus ที่ดื้อ ampicillin: ปรึกษา ID'});}
  if(ad&&p==='PUS'){more='<b>Necrotizing fasciitis (IDSA 2014):</b> '+(S.all?'แพ้ β-lactam ปรึกษา ID':'Tazocin หรือ meropenem + vancomycin + clindamycin')+' และตามศัลยแพทย์ทันที';}
  if(ad&&p==='FLUID'&&!gpos()&&!S.all){more='<b>SBP:</b> '+(C?'ceftriaxone':'ใช้ข้อ 1 หรือ 2')+'<br><b>ช่องท้องหรือทางเดินน้ำดีที่ต้องคลุม anaerobe:</b> ถ้าใช้ ceftriaxone หรือ ceftazidime ให้เพิ่ม metronidazole '+DOSE.MTZ();}
  if(p==='BLOOD')more='ถ้ารู้แหล่งติดเชื้อแล้ว ให้เลือก specimen ของแหล่งนั้น เช่น sputum ถ้าเป็น pneumonia ยาจะตรงกับ guideline ของโรค';
  if(rat&&!rat.n&&rat.r.length===1&&rat.p<80&&!gpos()){const w=sg.filter(x=>x.p>=rat.p+5&&!hasC(x.r)&&x.r[0]!==rat.r[0]).sort((q,w)=>w.p-q.p)[0]||sg.filter(x=>x.p>=rat.p+5).sort((q,w)=>w.p-q.p)[0];if(w)rat={...rat,n:`ถ้าต้องการกว้างขึ้นแต่ยังไม่ถึงข้อ 2: ${title(w.r)} (${w.p}%)`};}
  // GN diplococci here = A. baumannii: when no usual single drug reaches 50%, colistin comes first.
- if(S.gram==='GND'&&okDrug('COL')&&(!rat||rat.p<50)){rat=mk(['COL'],{n:'<b>ปรึกษา ID</b> เชื้อกลุ่มนี้มักดื้อ carbapenem'});
+ if(C&&S.gram==='GND'&&max&&max.p<70&&okDrug('COL')){const w=['MEM','IPM'].filter(okDrug).map(m=>mk([m,'COL'])).filter(x=>carbOK(x.r))[0];if(w)max=w;if(rat)rat={...rat,n:'<b>ปรึกษา ID</b> ถ้าเป็น A. baumannii อาจดื้อยานี้'};}
+ if(!C&&S.gram==='GND'&&okDrug('COL')&&(!rat||rat.p<50)){rat=mk(['COL'],{n:'<b>ปรึกษา ID</b> เชื้อกลุ่มนี้มักดื้อ carbapenem'});
   if(max.p<rat.p){const w=[['TZP','COL'],['MEM','COL'],['AK','COL']].filter(r=>r.every(okDrug)).map(r=>mk(r));if(w.length)max=w.find(x=>x.p>=Math.max(...w.map(y=>y.p))-1);}}
  // Colistin goes with a carbapenem, not with Tazocin, when the coverage is about the same (person, 27 Dec 13:28).
  if(max&&max.r.includes('COL')&&max.r.includes('TZP')){const w=['MEM','IPM'].filter(okDrug).map(m=>mk(max.r.map(d=>d==='TZP'?m:d))).filter(x=>carbOK(x.r)&&x.p>=max.p-3)[0];if(w)max={...max,...w};}
