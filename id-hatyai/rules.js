@@ -28,7 +28,7 @@ const dl=k=>DL[k].filter(x=>x[1]).map(([t,u])=>`<a class="dlb" href="https://dri
 const AT={ra:['เอกสาร/อื่นๆ','ใบประกอบการสั่งใช้ยา RA (Update 10/63)'],ab:['เอกสารงานเภสัชกรรม','ใบประกอบ Antibiotic 2569'],dl:['เอกสารงานเภสัชกรรม','Download เอกสาร'],vg:['เอกสารงานเภสัชกรรม','จ2_Valganciclovir_CMV_69']};
 const WHERE=k=>['green','yellow','blue'].includes(k)?'ra':k==='vgcv'?'vg':['lnz','vcz','pos','lamb','mica'].includes(k)?'dl':'ab';
 const see=(...k)=>`<div class="see">${k.map(x=>`<button type="button" data-c="f" data-form="${x}">กดดูตัวอย่าง: ${FORM[x][0]}</button>${dl(x)}`).join('')}<button type="button" class="how" data-c="f" data-how="${k.join()}">กดดูวิธีโหลดใบจากคอมฯ ใน รพ.</button></div>`;
-const OUT='ต้องใช้ใบขอนำยาไปฉีดนอก รพ. ส่งห้องเลขาอายุรกรรม แจ้งว่าด่วน',NOFORM='ไม่ต้องใช้ใบขอนำยาออก',NOOUT='ห้ามนำออกนอก รพ.';
+const OUT='ต้องใช้ใบขอนำยาไปฉีดนอก รพ. ส่งห้องเลขาอายุรกรรม ขอให้รีบส่ง',NOFORM='ไม่ต้องใช้ใบขอนำยาออก',NOOUT='ห้ามนำออกนอก รพ.';
 const RA=n=>({n,g:'RA',use:'ใช้ได้ 5 วันแรก (ใบ RA สีเขียว)',more:'ต่ออีก 9 วัน รวม 14 วัน ใช้ใบสีเหลือง เกิน 14 วันใช้ใบสีฟ้า',home:OUT,f:['yellow','blue']});
 const STAFF='<b style="color:#1f2d3d">ต้องทับชื่ออาจารย์ (Staff) ในใบอนุมัติ</b>';
 const CC=(n,home)=>({n,g:'ID',use:'ใช้ได้ 5 วันแรก (ใบ RA สีเขียว) นับต่อเนื่องในกลุ่มเดียวกัน',more:STAFF+'<br><b>จะใช้เกิน 5 วัน:</b> เขียนใบ RA2 (ใบอนุมัติ Carbapenem/Colistin) ส่งเลขาอายุรกรรม<br>กรอกรายละเอียดใบ RA2 ของ meropenem/imipenem ให้ครบเมื่อยาครบ 5 วัน (ไม่ต้องกรอกตั้งแต่วันที่ 3) แต่ควรส่ง<b>ล่วงหน้าก่อนยาครบกำหนด</b><br><b>จะใช้เกิน 14 วัน:</b> เขียนใบครึ่ง A4 (ฉบับที่ 3) ส่งเลขาอายุรกรรม<br><b>ไม่ต้องใช้ใบเหลืองหรือใบฟ้า</b>',home,f:['ra2','ra3']});
