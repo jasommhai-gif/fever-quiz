@@ -176,6 +176,11 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  // no central line known: MRSA chance is very low, so no vancomycin in the nosocomial shock regimen for unknown or Gram-negative stains (person, 27 Dec 21:14)
  if(!C&&max&&max.r.includes('VA')&&max.r.length>1&&S.gram!=='GPC'&&S.gram!=='CHAIN'&&!S.all){const w=mk(max.r.filter(d=>d!=='VA'),{add:max.add,n:[max.n,'<b>ถ้ามีสายสวนหลอดเลือดส่วนกลาง (central line) หรือเคยพบ MRSA:</b> เพิ่ม vancomycin · ถ้าไม่มี line เชื้อ CoNS ใน blood อาจไม่ใช่เชื้อก่อโรค'].filter(Boolean).join('<br>')});if(w&&w.r.length)max={...max,...w,add:max.add};}
  rat=sul(rat);max=sul(max);
+ if(!C&&g0&&ad&&!S.all&&['BLOOD','PUS','FLUID'].includes(p)&&okDrug('TZP')&&(okDrug('MEM')||okDrug('IPM'))){ // person 19:20: blood -> carbapenem; pus/fluid (drainable) -> Tazocin, with the carbapenem figure
+  const tz=mk(['TZP']),cs=['MEM','IPM'].filter(okDrug).map(d=>mk([d])),ca=cs.find(x=>x.r[0]==='MEM')&&cs.find(x=>x.r[0]==='IPM')&&cs.find(x=>x.r[0]==='IPM').p>cs.find(x=>x.r[0]==='MEM').p+5?cs.find(x=>x.r[0]==='IPM'):(cs.find(x=>x.r[0]==='MEM')||cs[0]);
+  if(p==='BLOOD'){if(ca.p>tz.p&&rat&&!hasC(rat.r))rat={...ca,n:`Tazocin ครอบคลุม ${tz.p}% (ต่ำกว่า)`};}
+  else if(rat){rat={...tz,n:`${p==='PUS'?'ฝี/แผล':'ของเหลว'}ที่ระบายได้ ถ้าอาการไม่หนักใช้ Tazocin ก่อน<br>ถ้าเปลี่ยนเป็น <b>${title(ca.r)}</b>: ${tz.p}% → <b>${ca.p}%</b> (ใช้เมื่ออาการหนัก ไม่ดีขึ้น หรือระบายไม่ได้)`};}
+ }
  if(max&&rat&&hasC(rat.r)&&!hasC(max.r)&&okDrug('AK')&&!max.r.includes('COL')&&(S.gram==='0'||S.gram==='GNB')){const cb=rat.r.find(d=>CARB.includes(d)),w=cb&&okPair([cb,'AK'])?mk([cb,'AK'],{n:'เพิ่ม <b>vancomycin</b> ถ้ากลัว Enterococcus faecium หรือมี central line'}):null;if(w&&w.p>=max.p-3)max=w;} // option 2 keeps the carbapenem of option 1 (person 14:53)
  if(max&&ad&&p==='URINE'&&!S.all&&(S.gram==='0'||S.gram==='GNB')){ // enterococcus in severe UTI (person 19:12)
   if(!C&&okDrug('VA')&&!max.r.includes('COL')&&!max.r.includes('VA')){const w=mk([...max.r,'VA'],{n:'เพิ่ม <b>vancomycin</b> เพราะ nosocomial UTI พบ Enterococcus ได้บ่อย (E. faecium ดื้อ ampicillin/carbapenem) · ถ้าไม่มี Enterococcus ในผลเพาะเชื้อ ให้หยด vancomycin ออก'});if(w.p>max.p)max=w;}
