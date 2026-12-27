@@ -169,6 +169,8 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  if(max&&max.r.includes('COL')&&max.r.includes('TZP')){const w=['MEM','IPM'].filter(okDrug).map(m=>mk(max.r.map(d=>d==='TZP'?m:d))).filter(x=>carbOK(x.r)&&x.p>=max.p-3)[0];if(w)max={...max,...w};}
  // A. baumannii is always covered with sulbactam as well (person, 27 Dec 13:30): when it makes up 10% or more here, or for GN diplococci.
  const ab=S.gram==='GND'||(!cls()&&MIX[c*NO+A.org.findIndex(o=>/baumannii/.test(o))]>=10),sul=x=>x&&ab&&x.r.includes('COL')?{...x,add:[...(x.add||[]),'SUL'],n:[x.n,'<b>คลุม A. baumannii ต้องมี sulbactam คู่เสมอ</b> สั่งได้เฉพาะแพทย์ ID ตัวเลข % ไม่ได้นับ sulbactam'+(S.all?' · แพ้ penicillin รุนแรง แจ้ง ID ก่อน':'')].filter(Boolean).join('<br>')}:x;
+ // A. baumannii (GN diplococci): no carbapenem with colistin, only colistin + high-dose sulbactam (person, 27 Dec 21:10)
+ if(S.gram==='GND'){const nc=x=>x&&x.r.includes('COL')&&x.r.length>1?mk(['COL'],{n:[x.n,'ไม่ต้องให้ carbapenem ร่วม สำหรับ A. baumannii ใช้ colistin + sulbactam ขนาดสูง'].filter(Boolean).join('<br>')}):x;rat=nc(rat);max=nc(max);}
  rat=sul(rat);max=sul(max);
  return{max,rat,gl,more};}
 const row=(t,x,n,k='')=>`<div class="r ${k}"><div class="t">${t}</div><div class="hd"><b>${title([...x.r,...(x.add||[])])}</b><span class="pc">${x.p>0?x.p+'%':'ไม่มี'}</span></div><div class="bar"><i style="width:${x.p}%"></i></div>${k==='k1'?prolong(x.r):''}${doses([...x.r,...(x.add||[])])}${ruleOf([...x.r,...(x.add||[]).filter(d=>d==='SUL')].flatMap(d=>d==='MEM'&&imi(x.r)?['MEM','IPM']:[d]))}${n?`<div class="nt">${n}</div>`:''}</div>`;
