@@ -113,7 +113,7 @@ const ANTI=['SCFP','TZP','IPM','MEM'],MAIN=['CRO','CAZ','SCFP','TZP','ETP','IPM'
 const POS=['PEN','AMP','AUG','CLOX','CFZ','CRO','VA'];
 function okPair(r){if(!r.every(okDrug))return false;const p=S.src;if(gpos())return r.length===1&&(POS.includes(r[0])||(p==='PUS'&&['DA','SXT'].includes(r[0])));const H=S.ons==='H',a=age(),has=d=>r.includes(d),oth=d=>r.find(x=>x!==d);
  if(r.length===1){const d=r[0];if(['VA','COL','TGC','LNZ','PEN'].includes(d))return false;if([...AG,'CIP'].includes(d))return p==='URINE';
-  if(d==='SXT')return p==='URINE'||p==='PUS';if(d==='DA'||d==='CLOX')return p==='PUS';if(d==='LVX')return p!=='BLOOD'&&p!=='PD';return true;}
+  if(d==='SXT')return p==='URINE'||p==='PUS';if(d==='DA'||d==='CLOX')return p==='PUS';return true;}
  if(has('VA')){const o=oth('VA');return p!=='URINE'&&(MAIN.includes(o)||(S.all&&['LVX','CIP','AK','GEN'].includes(o)));}
  if(has('LNZ'))return H&&ANTI.includes(oth('LNZ'));if(has('COL'))return H&&ANTI.includes(oth('COL'));
  if(has('TGC'))return H&&['PUS','FLUID','SPUTUM'].includes(p)&&ANTI.includes(oth('TGC'));
@@ -149,7 +149,7 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  // Community, no severe allergy: ceftriaxone first for every ward, age and sex, even where it covers only about half of the
  // positive cultures; the percentage is shown and the note says when to go wider. Adult pneumonia and PD follow their guidelines above.
  if(C&&!S.all&&a>=28/365.25&&!gpos()&&S.gram!=='GND'&&p!=='PD'&&!(ad&&p==='SPUTUM')&&cro){const e=okDrug('ETP')?cov(c,['ETP']):0;
-  rat=mk(['CRO'],{n:'ตัวเลขคิดเฉพาะรายที่เพาะเชื้อขึ้น'+(p==='URINE'?' เชื้อที่ไม่ครอบคลุมส่วนใหญ่เป็น ESBL และ Enterococcus<br><b>ถ้าเคยนอน รพ. ภายใน 90 วัน</b> ให้เลือก <b>Nosocomial</b> เพราะ ceftriaxone ไวต่อ E. coli/Klebsiella ในปัสสาวะของกลุ่มนี้เพียง 35% (กลุ่มที่ไม่เคยนอน 71%)':'')+(p==='PUS'?'<br><b>ฝีหรือ cellulitis ที่คิดถึง S. aureus หรือ Streptococcus:</b> cefazolin หรือ cloxacillin':'')
+  rat=mk(['CRO'],{n:'ตัวเลขคิดเฉพาะรายที่เพาะเชื้อขึ้น'+(p==='URINE'?' เชื้อที่ไม่ครอบคลุมส่วนใหญ่เป็น ESBL และ Enterococcus<br><b>ถ้าเคยนอน รพ. ภายใน 90 วัน</b> ให้เลือก <b>Nosocomial</b> เพราะ ceftriaxone ไวต่อ E. coli/Klebsiella ในปัสสาวะของกลุ่มนี้เพียง 35% (กลุ่มที่ไม่เคยนอน 71%)'+(okDrug('LVX')?`<br><b>แพ้ beta-lactam หรือต้องใช้ยากิน:</b> levofloxacin ${dose('LVX')} (${cov(c,['LVX'])}%) ตัวเลขค่อนข้างต่ำ ควรดูผลเพาะเชื้อ`:''):'')+(p==='PUS'?'<br><b>ฝีหรือ cellulitis ที่คิดถึง S. aureus หรือ Streptococcus:</b> cefazolin หรือ cloxacillin':'')
    +(e>cro.p&&p!=='SPUTUM'?`<br><b>เคยพบเชื้อ ESBL หรือนอน รพ. หรือได้ยาปฏิชีวนะใน 90 วัน:</b> Ertapenem (${e}%)`:'')+'<br>ขอให้ส่งเพาะเชื้อก่อนให้ยา และปรับยาตามผล'});}
   if(!C&&ad&&p==='URINE'&&!S.all&&!gpos()&&S.gram!=='GND'&&okDrug('ETP')&&cov(c,['ETP'])>=Math.max(40,(okDrug('IPM')?cov(c,['IPM']):0)-15)){const im=okDrug('IPM')?cov(c,['IPM']):0;rat=mk(['ETP'],{n:'<b>Nosocomial หรือเคยนอน รพ. ภายใน 90 วัน:</b> เลือก ertapenem ตามแนวทาง UTI (ต้องใช้ใบอนุมัติ RA2 หากใช้เกิน 5 วัน)'+(im>cov(c,['ETP'])+5?`<br>ถ้าสงสัย Enterococcus หรือ Pseudomonas (ใส่สายสวนนาน): imipenem (${im}%)`:'')+'<br>ขอให้ส่งเพาะเชื้อก่อนให้ยา และปรับยาตามผล'});}
  if(C&&!S.all&&!ad&&p==='PD'&&g0&&okDrug('CAZ')){gl='PD peritonitis: ISPD';rat=mk(['CFZ','CAZ'],{n:'ให้ทาง IP เป็นหลัก'});}
