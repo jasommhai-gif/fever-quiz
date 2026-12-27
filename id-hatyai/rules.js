@@ -52,19 +52,27 @@ const ruleBody=x=>`<div>${x.use}</div>${x.more?`<div>${x.more}</div>`:''}<div><b
 const ruleOf=l=>{const m=new Map();l.forEach(d=>{const x=RULE[d];if(x){const b=ruleBody(x);m.set(b,[...(m.get(b)||[]),x])}});return[...m].map(([b,x])=>`<div class="ru ${x[0].g}"><span class="tg">${G[x[0].g]}</span> <b>${x.map(y=>y.n).join(', ')}</b>${b}</div>`).join('')};
 const ruleList=l=>l.map(g=>`<h3>${{ID:'Post-authorized: ต่อยาด้วยใบ RA2 ให้ ID อนุมัติ',RA:'Post-authorized: ตัวอื่น',HOM:'ต้องใช้ใบเฉพาะเมื่อนำกลับบ้าน',NOL:'ยาที่ไม่มีในบัญชี รพ.',ORD:'ไม่ใช้ใบ: แพทย์ ID สั่งเท่านั้น',PRE:'ยา Pre-authorized: ขอแพทย์ ID ก่อน dose แรก',J2:'ยา จ2'}[g]}</h3>`+Object.values(RULE).filter(x=>x.g===g).map(x=>`<details class="ru ${g}"><summary>${x.n}</summary>${ruleBody(x)}</details>`).join('')).join('');
 // ---- continuing a post-authorized drug: which form, where to send it, by when
-const CDRUG=[['Imipenem'],['Ertapenem'],['Meropenem'],['Colistin']];
 const DAY=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 // Send two days before the last covered day (a non-urgent consult takes 48-72 h), on a working day.
 function sendBy(start,days){const last=DAY(start,days-1);let s=DAY(start,Math.max(0,days-3));
  while(s>start&&(s.getDay()===0||s.getDay()===6))s=DAY(s,-1);while(s.getDay()===0||s.getDay()===6)s=DAY(s,1);return{last,send:s};}
-let cd=0;
-function contDraw(){const v=document.getElementById('cstart').value,f=d=>d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
- document.getElementById('cdrug').innerHTML=CDRUG.map((x,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===cd}">${x[0]}</button>`).join('');
- const when=n=>{if(!v)return 'ส่งก่อนยาหมด 2 วัน (ใส่วันที่เริ่มยาเพื่อดูวันที่)';const[y,m,d]=v.split('-').map(Number),r=sendBy(new Date(y,m-1,d),n);
+// One drug at a time, chosen in a drop-down; the start date is optional (person, 27 Dec 13:02).
+const CLIST=[['ใช้เกิน 5 วัน ต้องให้ ID อนุมัติ',['IPM','ETP','MEM','COL']],['ใช้เกิน 3 วัน ต้องให้ ID อนุมัติ',['LVX']],['แพทย์เขียนใบเองได้',['TZP','SCFP','VA','FOS']],['Pre-authorized',['TGC','BPM','PB','ATM','STFX']],['ยา จ2',['LNZ','VCZ','POS','LAMB','MICA','VGCV']],['แพทย์ ID สั่งเท่านั้น',['SUL','VAPO']]];
+const CDAYS={LNZ:14,VCZ:14,POS:14,VGCV:14,LAMB:7};// days of the first จ2 approval
+document.getElementById('cdrug').innerHTML='<option value="">แตะเพื่อเลือกยา</option>'+CLIST.map(([g,l])=>`<optgroup label="${g}">${l.map(d=>`<option value="${d}">${RULE[d].n}</option>`).join('')}</optgroup>`).join('');
+function contDraw(){const el=i=>document.getElementById(i),v=el('cstart').value,k=el('cdrug').value,f=d=>d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'}),out=el('cout');
+ if(!k){out.innerHTML='';return}
+ const x=RULE[k],st=v?new Date(...v.split('-').map((n,i)=>i===1?n-1:+n)):null,day=n=>st?` <span class="by2">(${f(DAY(st,n-1))})</span>`:'';
+ const when=n=>{if(!st)return '<b>ส่งก่อนยาหมด 2 วัน</b>';const r=sendBy(st,n);
   return `<span class="by">ส่งภายใน${f(r.send)}</span><br>วันที่ ${n} ของยาคือ${f(r.last)} หลังจากนั้นห้องยาจะงดจ่ายถ้ายังไม่มีใบอนุมัติ${r.send>r.last?'<br><b class="lo">วันทำการถัดไปอยู่หลังยาหมด โทรหาแพทย์ ID โดยตรง</b>':''}`;};
- document.getElementById('cout').innerHTML=`<ol><li><b>วันที่ 1–5: ใบ RA สีเขียว</b><br>แพทย์เขียนเองได้ ส่งห้องยา${see('green')}</li><li><b>จะใช้เกิน 5 วัน: ใบ RA2</b><br>ใบอนุมัติ Carbapenem/Colistin (ฉบับที่ 2) ส่งเลขาอายุรกรรม ในเวลาราชการ<br>${when(5)}${see('ra2')}</li><li><b>จะใช้เกิน 14 วัน: ใบครึ่ง A4</b><br>ฉบับที่ 3 ใช้ขอแพทย์ ID อนุมัติต่อ ส่งเลขาอายุรกรรม<br>${when(14)}${see('ra3')}</li><li><b>แพทย์ ID เซ็นแล้ว</b><br>ส่งใบไปห้องจ่ายยา</li></ol>`;}
-document.getElementById('cdrug').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cd=+b.dataset.c;contDraw()}});
-document.getElementById('cstart').addEventListener('input',contDraw);contDraw();
+ const pre='<div class="nt"><b>เขียนใบก่อนยาหมด</b> เพราะต้องรอแพทย์ ID มาดูผู้ป่วย<br><b>อย่ารอให้มีใบมาวาง</b> บางครั้งเภสัชกรวางใบไว้ให้ แต่บางครั้งไม่มี แพทย์ต้องหาใบมาเขียนเอง</div>',wk=st?'<div class="nt">วันที่ส่งเลี่ยงเสาร์–อาทิตย์แล้ว แต่ยังไม่ได้นับวันหยุดราชการ ถ้าติดวันหยุดให้ส่งก่อนหน้านั้น</div>':'';
+ const sec='ส่งเลขาอายุรกรรม ในเวลาราชการ',sign='<li><b>แพทย์ ID เซ็นแล้ว</b><br>ส่งใบไปห้องจ่ายยา</li>',noyb='<div class="sm">เขียนใบขออนุมัติอย่างเดียว ไม่ต้องใช้ใบเหลืองหรือใบฟ้า</div>';let h;
+ if(x.g==='ID')h=`<ol><li><b>วันที่ 1–5: ใบ RA สีเขียว</b><br>แพทย์เขียนเองได้ ส่งห้องยา${see('green')}</li><li><b>จะใช้เกิน 5 วัน: ใบ RA2</b><br>${sec}<br>${when(5)}${see('ra2')}</li><li><b>จะใช้เกิน 14 วัน: ใบครึ่ง A4 (ฉบับที่ 3)</b><br>${sec}<br>${when(14)}${see('ra3')}</li>${sign}</ol>${noyb}${pre}${wk}`;
+ else if(k==='LVX')h=`<ol><li><b>วันที่ 1–3: ใบ RA Levofloxacin</b><br>แพทย์เขียนเองได้ ส่งห้องยา${see('levo1')}</li><li><b>จะใช้เกิน 3 วัน: ใบที่ 2 ของ Levofloxacin</b><br>${sec}<br>${st?when(3):'<b>ส่งตั้งแต่วันแรกที่เริ่มยา</b>'}${see('levo2')}</li><li><b>จะใช้เกิน 14 วัน</b><br>ใช้ใบเดิมขอต่อไปได้เรื่อย ๆ</li>${sign}</ol>${noyb}${pre}${wk}`;
+ else if(x.g==='RA')h=`<ol><li><b>วันที่ 1–5: ใบสีเขียว</b>${see('green')}</li><li><b>วันที่ 6–14: ใบสีเหลือง</b><br>เขียนก่อนวันที่ 6 ของยา${day(6)}${see('yellow')}</li><li><b>เกิน 14 วัน: ใบสีฟ้า</b><br>เขียนก่อนวันที่ 15 ของยา${day(15)}${see('blue')}</li></ol><p><b>แพทย์เขียนเองได้ทุกใบ ส่งห้องยา</b> ไม่ต้องให้ ID อนุมัติ</p>`;
+ else h=`<div class="ru ${x.g}">${ruleBody(x)}</div>${CDAYS[k]&&st?`<p><b>จะใช้ต่อหลังครบ ${CDAYS[k]} วันแรก</b><br>${when(CDAYS[k])}</p>${wk}`:''}`;
+ out.innerHTML=`<h3 class="cn">${x.n}</h3>${h}${['ID','RA'].includes(x.g)?`<p><b>ยากลับบ้าน:</b> ${x.home}</p>`:''}`;}
+document.getElementById('cdrug').addEventListener('change',contDraw);document.getElementById('cstart').addEventListener('input',contDraw);contDraw();
 document.getElementById('rules').innerHTML=ruleList(['J2','PRE']);document.getElementById('allra').innerHTML=ruleList(['ID','RA','PRE','ORD','HOM','NOL']);
 document.querySelectorAll('[data-see]').forEach(x=>{x.innerHTML=see(...x.dataset.see.split(' '))});
 // ---- teaching clips (app/video, from cat-video/): to the right of the buttons on the first page, play only when tapped
