@@ -30,7 +30,7 @@ const WHERE=k=>['green','yellow','blue'].includes(k)?'ra':k==='vgcv'?'vg':['lnz'
 const see=(...k)=>`<div class="see">${k.map(x=>`<button type="button" data-c="f" data-form="${x}">กดดูตัวอย่าง: ${FORM[x][0]}</button>${dl(x)}`).join('')}<button type="button" class="how" data-c="f" data-how="${k.join()}">กดดูวิธีโหลดใบจากคอมฯ ใน รพ.</button></div>`;
 const OUT='ต้องใช้ใบขอนำยาไปฉีดนอก รพ. ส่งห้องเลขาอายุรกรรม แจ้งว่าด่วน',NOFORM='ไม่ต้องใช้ใบขอนำยาออก',NOOUT='ห้ามนำออกนอก รพ.';
 const RA=n=>({n,g:'RA',use:'ใช้ได้ 5 วันแรก (ใบ RA สีเขียว)',more:'ต่ออีก 9 วัน รวม 14 วัน ใช้ใบสีเหลือง เกิน 14 วันใช้ใบสีฟ้า',home:OUT,f:['yellow','blue']});
-const STAFF='<b>ไม่ต้องรายงาน staff ทุกราย</b> ตัดสินใจสั่งแล้วส่งใบอนุมัติได้เลย แต่<b>ต้องทับชื่ออาจารย์ (Staff) ในใบ</b>';
+const STAFF='<b>ต้องทับชื่ออาจารย์ (Staff) ในใบอนุมัติ</b>';
 const CC=(n,home)=>({n,g:'ID',use:'ใช้ได้ 5 วันแรก (ใบ RA สีเขียว) นับต่อเนื่องในกลุ่มเดียวกัน',more:STAFF+'<br><b>จะใช้เกิน 5 วัน:</b> เขียนใบ RA2 (ใบอนุมัติ Carbapenem/Colistin) ส่งเลขาอายุรกรรม ภายในวันที่ 3 ของยา<br><b>จะใช้เกิน 14 วัน:</b> เขียนใบครึ่ง A4 (ฉบับที่ 3) ส่งเลขาอายุรกรรม<br><b>ไม่ต้องใช้ใบเหลืองหรือใบฟ้า</b>',home,f:['ra2','ra3']});
 const PRE=(n,home)=>({n,g:'PRE',use:'ต้องให้แพทย์ ID อนุมัติก่อน dose แรก',more:'เขียนใบขอใช้ยา Pre-authorized ส่งเลขาอายุรกรรม ใช้ได้ตามจำนวนวันที่อนุมัติ<br><b>เกิน 14 วัน:</b> ใช้ใบเดิมขอต่อไปได้เรื่อย ๆ<br><b>ไม่ต้องใช้ใบเหลืองหรือใบฟ้า</b>',home,f:['pre']});
 const RULE={TZP:RA('Tazocin'),SCFP:RA('Sulperazone'),VA:RA('Vancomycin inj'),FOS:RA('Fosfomycin inj'),

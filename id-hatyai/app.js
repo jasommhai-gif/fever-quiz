@@ -130,6 +130,8 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
   else if(lv)rat=mk(['LVX'],{n:'เลี่ยงถ้าสงสัย TB'});
   const s2=sg.filter(x=>SEVERE.includes(x.r[0])&&x.p>0);if(s2.length){const m=best(s2),v=okPair([m.r[0],'VA'])&&cov(c,[m.r[0],'VA'])>=m.p+5;max=mk(v?[m.r[0],'VA']:m.r,{add:['AZM'],n:(lv?'ใช้ levofloxacin แทน azithromycin ได้<br>':'')+(cro&&m.r[0]!=='CRO'?`ไม่มีความเสี่ยงต่อ Pseudomonas หรือ melioidosis: ceftriaxone + azithromycin (${cov(c,['CRO'])}%)<br>`:'')+(v?'':'เคยพบ MRSA หรือนอน รพ. และได้ยาฉีดใน 90 วัน: เพิ่ม vancomycin')});}}
  else if(ad&&p==='SPUTUM'&&!C&&!gpos()){gl='HAP/VAP: IDSA/ATS 2016';const h=sg.filter(x=>APS.includes(x.r[0]));if(h.length)rat=one(h);
+  // Person, 27 Dec 13:28: a carbapenem is not the first choice here either; its low figure comes from A. baumannii, often a colonizer.
+  const nc=['TZP','CAZ'].map(d=>h.find(x=>x.r[0]===d)).find(Boolean);if(g0&&nc&&rat&&hasC(rat.r)&&rat.p-nc.p<=20)rat={...nc,n:`ตัวเลขต่ำเพราะเชื้อที่พบบ่อยคือ A. baumannii ซึ่งใน sputum มักเป็น colonization และดื้อ carbapenem ด้วย (${title(rat.r)} ${rat.p}%)<br><b>เคยพบเชื้อดื้อยา อาการไม่ดีขึ้น หรืออาการหนัก: ใช้ข้อ 2</b>`};
   const h2=L.filter(x=>x.r.some(d=>APS.includes(d)));if(h2.length){max=top3(h2);if(!max.r.includes('VA'))max={...max,n:'เสี่ยง MRSA หรือ septic shock: เพิ่ม vancomycin'};}}
  else if(ad&&p==='PD'&&g0&&!S.all&&okDrug('CAZ')){gl='PD peritonitis: ISPD 2022';const z=mk(['CFZ','CAZ']),v=mk(['VA','CAZ']);rat=v.p-z.p>10?v:z;
   more='ให้ทาง IP เป็นหลัก ถ้ามี sepsis ให้ทาง IV · ให้ nystatin กินป้องกันเชื้อราระหว่างได้ยาปฏิชีวนะ';}
@@ -142,6 +144,8 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  // GN diplococci here = A. baumannii: when no usual single drug reaches 50%, colistin comes first.
  if(S.gram==='GND'&&okDrug('COL')&&(!rat||rat.p<50)){rat=mk(['COL'],{n:'<b>ปรึกษา ID</b> เชื้อกลุ่มนี้มักดื้อ carbapenem ID อาจให้ sulbactam ขนาดสูงร่วมด้วย (สั่งได้เฉพาะแพทย์ ID)'});
   if(max.p<rat.p){const w=[['TZP','COL'],['MEM','COL'],['AK','COL']].filter(r=>r.every(okDrug)).map(r=>mk(r));if(w.length)max=w.find(x=>x.p>=Math.max(...w.map(y=>y.p))-1);}}
+ // Colistin goes with a carbapenem, not with Tazocin, when the coverage is about the same (person, 27 Dec 13:28).
+ if(max&&max.r.includes('COL')&&max.r.includes('TZP')){const w=['MEM','IPM'].filter(okDrug).map(m=>mk(max.r.map(d=>d==='TZP'?m:d))).filter(x=>carbOK(x.r)&&x.p>=max.p-3)[0];if(w)max={...max,...w};}
  return{max,rat,gl,more};}
 const row=(t,x,n,k='')=>`<div class="r ${k}"><div class="t">${t}</div><div class="hd"><b>${title([...x.r,...(x.add||[])])}</b><span class="pc">${x.p}%</span></div><div class="bar"><i style="width:${x.p}%"></i></div>${k==='k1'?prolong(x.r):''}${doses([...x.r,...(x.add||[])])}${ruleOf(x.r.flatMap(d=>d==='MEM'&&imi(x.r)?['MEM','IPM']:[d]))}${n?`<div class="nt">${n}</div>`:''}</div>`;
 function meningitis(){const a=age(),neo=a<=28/365.25;const r=S.ons==='H'?['VA','MEM']:neo?null:['CRO','VA'];
