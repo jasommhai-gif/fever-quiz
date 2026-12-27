@@ -176,6 +176,7 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  // no central line known: MRSA chance is very low, so no vancomycin in the nosocomial shock regimen for unknown or Gram-negative stains (person, 27 Dec 21:14)
  if(!C&&max&&max.r.includes('VA')&&max.r.length>1&&S.gram!=='GPC'&&S.gram!=='CHAIN'&&!S.all){const w=mk(max.r.filter(d=>d!=='VA'),{add:max.add,n:[max.n,'<b>ถ้ามีสายสวนหลอดเลือดส่วนกลาง (central line) หรือเคยพบ MRSA:</b> เพิ่ม vancomycin · ถ้าไม่มี line เชื้อ CoNS ใน blood อาจไม่ใช่เชื้อก่อโรค'].filter(Boolean).join('<br>')});if(w&&w.r.length)max={...max,...w,add:max.add};}
  rat=sul(rat);max=sul(max);
+ if(max&&rat&&hasC(rat.r)&&!hasC(max.r)&&okDrug('AK')&&!max.r.includes('COL')&&(S.gram==='0'||S.gram==='GNB')){const cb=rat.r.find(d=>CARB.includes(d)),w=cb&&okPair([cb,'AK'])?mk([cb,'AK'],{n:'เพิ่ม <b>vancomycin</b> ถ้ากลัว Enterococcus faecium หรือมี central line'}):null;if(w&&w.p>=max.p-3)max=w;} // option 2 keeps the carbapenem of option 1 (person 14:53)
  if(max&&rat&&max.p<rat.p-1)max={...rat}; // very ill option never covers less than option 1
  return{max,rat,gl,more};}
 const row=(t,x,n,k='')=>`<div class="r ${k}"><div class="t">${t}</div><div class="hd"><b>${title([...x.r,...(x.add||[])])}</b><span class="pc">${x.p>0?x.p+'%':'ไม่มี'}</span></div><div class="bar"><i style="width:${x.p}%"></i></div>${k==='k1'?prolong(x.r):''}${doses([...x.r,...(x.add||[])])}${ruleOf([...x.r,...(x.add||[]).filter(d=>d==='SUL')].flatMap(d=>d==='MEM'&&imi(x.r)?['MEM','IPM']:[d]))}${n?`<div class="nt">${n}</div>`:''}</div>`;
