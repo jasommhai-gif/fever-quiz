@@ -162,7 +162,7 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  if(p==='BLOOD')more='ถ้ารู้แหล่งติดเชื้อแล้ว ให้เลือก specimen ของแหล่งนั้น เช่น sputum ถ้าเป็น pneumonia ยาจะตรงกับ guideline ของโรค';
  if(rat&&!rat.n&&rat.r.length===1&&rat.p<80&&!gpos()){const w=sg.filter(x=>x.p>=rat.p+5&&!hasC(x.r)&&x.r[0]!==rat.r[0]).sort((q,w)=>w.p-q.p)[0]||sg.filter(x=>x.p>=rat.p+5).sort((q,w)=>w.p-q.p)[0];if(w)rat={...rat,n:`ถ้าต้องการกว้างขึ้นแต่ยังไม่ถึงข้อ 2: ${title(w.r)} (${w.p}%)`};}
  // GN diplococci here = A. baumannii: when no usual single drug reaches 50%, colistin comes first.
- if(C&&S.gram==='GND'&&max&&max.p<70&&okDrug('COL')){const w=['MEM','IPM'].filter(okDrug).map(m=>mk([m,'COL'])).filter(x=>carbOK(x.r))[0];if(w)max=w;if(rat)rat={...rat,n:'<b>ปรึกษา ID</b> ถ้าเป็น A. baumannii อาจดื้อยานี้'};}
+ if(C&&S.gram==='GND'&&max&&max.p<70&&okDrug('COL')){const w=okDrug('CAZ')?mk(['CAZ','COL'],{n:'ไม่ต้องให้ carbapenem ร่วม colistin ครอบคลุม A. baumannii ส่วน ceftazidime คลุม Moraxella'}):['MEM','IPM'].filter(okDrug).map(m=>mk([m,'COL'])).filter(x=>carbOK(x.r))[0];if(w)max=w;if(rat)rat={...rat,n:'<b>ปรึกษา ID</b> ถ้าเป็น A. baumannii อาจดื้อยานี้'};}
  if(!C&&S.gram==='GND'&&okDrug('COL')&&(!rat||rat.p<50)){rat=mk(['COL'],{n:'<b>ปรึกษา ID</b> เชื้อกลุ่มนี้มักดื้อ carbapenem'});
   if(max.p<rat.p){const w=[['TZP','COL'],['MEM','COL'],['AK','COL']].filter(r=>r.every(okDrug)).map(r=>mk(r));if(w.length)max=w.find(x=>x.p>=Math.max(...w.map(y=>y.p))-1);}}
  // Colistin goes with a carbapenem, not with Tazocin, when the coverage is about the same (person, 27 Dec 13:28).
