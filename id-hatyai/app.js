@@ -95,6 +95,7 @@ const title=r=>r.map(d=>d==='MEM'&&imi(r)?'Meropenem หรือ Imipenem':NAME
 function okDrug(d){const a=age(),neo=a!==null&&a<=28/365.25,p=S.src;
  if(AG.includes(d)&&(p==='PUS'||p==='SPUTUM'))return false; // poor penetration / inactivated in pus and sputum
  if(OFF.includes(d))return false;
+ if(AG.includes(d)&&a!==null&&a<1)return false; // no aminoglycoside under 1 year: ototoxicity (person, 27 Dec 14:09)
  if(d==='SCFP')return false; // no CLSI breakpoint: selectable, never recommended (person's ruling 2026-12-27)
  if(d==='LNZ')return false; // จ2: needs a confirmed organism, so never empiric
  if(d==='FEP')return false; // not on the lab panel since 2025: selectable, never recommended
@@ -143,10 +144,10 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  else if(ad&&p==='PD'&&g0&&!S.all&&okDrug('CAZ')){gl='PD peritonitis: ISPD 2022';const z=mk(['CFZ','CAZ']),v=mk(['VA','CAZ']);rat=v.p-z.p>10?v:z;
   more='ให้ทาง IP เป็นหลัก ถ้ามี sepsis ให้ทาง IV · ให้ nystatin กินป้องกันเชื้อราระหว่างได้ยาปฏิชีวนะ';}
  else if(ad&&p==='URINE'&&!gpos()){gl='Complicated UTI: IDSA 2025';}
- else if(a<=28/365.25&&C&&(p==='BLOOD'||p==='URINE')&&!gpos()&&okPair(['AMP','AK'])){gl='ทารกแรกเกิด';rat=mk(['AMP','AK'],{n:'ทารกแรกเกิดเป็นข้อยกเว้นที่ใช้ aminoglycoside เป็นตัวแรก'});}
+ else if(a<=28/365.25&&C&&(p==='BLOOD'||p==='URINE')&&!gpos()&&okDrug('AMP')&&okDrug('CAZ')){gl='ทารกแรกเกิด';rat=mk(['AMP','CAZ'],{n:'ไม่ใช้ ceftriaxone ในทารกแรกเกิด และไม่ใช้ aminoglycoside'});}
  // Community, no severe allergy: ceftriaxone first for every ward, age and sex, even where it covers only about half of the
  // positive cultures; the percentage is shown and the note says when to go wider. Adult pneumonia and PD follow their guidelines above.
- if(C&&!S.all&&!gpos()&&S.gram!=='GND'&&p!=='PD'&&!(ad&&p==='SPUTUM')&&cro){const e=okDrug('ETP')?cov(c,['ETP']):0;
+ if(C&&!S.all&&a>=28/365.25&&!gpos()&&S.gram!=='GND'&&p!=='PD'&&!(ad&&p==='SPUTUM')&&cro){const e=okDrug('ETP')?cov(c,['ETP']):0;
   rat=mk(['CRO'],{n:'ตัวเลขคิดเฉพาะรายที่เพาะเชื้อขึ้น'+(p==='URINE'?' เชื้อที่ไม่ครอบคลุมส่วนใหญ่เป็น ESBL และ Enterococcus':'')+(p==='PUS'?'<br><b>ฝีหรือ cellulitis ที่คิดถึง S. aureus หรือ Streptococcus:</b> cefazolin หรือ cloxacillin':'')
    +(e>cro.p&&p!=='SPUTUM'?`<br><b>เคยพบเชื้อ ESBL หรือนอน รพ. หรือได้ยาปฏิชีวนะใน 90 วัน:</b> Ertapenem (${e}%)`:'')+'<br>ส่งเพาะเชื้อก่อนให้ยา และปรับตามผล'});}
  if(C&&!S.all&&!ad&&p==='PD'&&g0&&okDrug('CAZ')){gl='PD peritonitis: ISPD';rat=mk(['CFZ','CAZ'],{n:'ให้ทาง IP เป็นหลัก'});}
@@ -171,7 +172,7 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
 const row=(t,x,n,k='')=>`<div class="r ${k}"><div class="t">${t}</div><div class="hd"><b>${title([...x.r,...(x.add||[])])}</b><span class="pc">${x.p}%</span></div><div class="bar"><i style="width:${x.p}%"></i></div>${k==='k1'?prolong(x.r):''}${doses([...x.r,...(x.add||[])])}${ruleOf([...x.r,...(x.add||[]).filter(d=>d==='SUL')].flatMap(d=>d==='MEM'&&imi(x.r)?['MEM','IPM']:[d]))}${n?`<div class="nt">${n}</div>`:''}</div>`;
 function meningitis(){const a=age(),neo=a<=28/365.25;const r=S.ons==='H'?['VA','MEM']:neo?null:['CRO','VA'];
  let h=`<div class="nt">CSF เพาะเชื้อขึ้นเพียงไม่กี่สิบรายใน 5 ปี ข้อมูลไม่พอให้คำนวณยา จึงแสดงสูตรมาตรฐานแทน</div>`;
- if(!r)return h+'<div class="ds"><b>ทารกแรกเกิด:</b> ampicillin + cefotaxime (หรือ aminoglycoside) เลี่ยง ceftriaxone</div>';
+ if(!r)return h+'<div class="ds"><b>ทารกแรกเกิด:</b> ampicillin + ceftazidime (ใน รพ. นี้ไม่มี cefotaxime) เลี่ยง ceftriaxone และ aminoglycoside</div>';
  if(S.all&&r.includes('CRO'))return h+'<div class="ds">แพ้ β-lactam รุนแรง: ปรึกษา ID</div>';
  return h+`<div class="ds"><b>${r.map(d=>NAME[d]).join(' + ')}</b></div>${doses(r)}${S.ons==='C'&&(a>=50||S.preg)?'<div class="ds">เพิ่ม ampicillin เพื่อครอบคลุม Listeria (อายุ ≥ 50 ปี ตั้งครรภ์ หรือภูมิคุ้มกันต่ำ)</div>':''}${S.ons==='C'&&!neo?'<div class="ds sm">ให้ dexamethasone ก่อนหรือพร้อมยาเข็มแรก</div>':''}`;}
 const ID='<div class="nt"><b>แนะนำปรึกษา ID</b> ถ้าจะรักษา</div>';
