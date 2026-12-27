@@ -144,12 +144,12 @@ function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,
  else if(ad&&p==='PD'&&g0&&!S.all&&okDrug('CAZ')){gl='PD peritonitis: ISPD 2022';const z=mk(['CFZ','CAZ']),v=mk(['VA','CAZ']);rat=v.p-z.p>10?v:z;
   more='ให้ทาง IP เป็นหลัก ถ้ามี sepsis ให้ทาง IV · ให้ nystatin กินป้องกันเชื้อราระหว่างได้ยาปฏิชีวนะ';}
  else if(ad&&p==='URINE'&&!gpos()){gl='Complicated UTI: IDSA 2025';}
- else if(a<=28/365.25&&C&&(p==='BLOOD'||p==='URINE')&&!gpos()&&okDrug('AMP')&&okDrug('CAZ')){gl='ทารกแรกเกิด';rat=mk(['AMP','CAZ'],{n:'ไม่ใช้ ceftriaxone ในทารกแรกเกิด และไม่ใช้ aminoglycoside'});}
+ else if(a<=28/365.25&&C&&(p==='BLOOD'||p==='URINE')&&!gpos()&&okDrug('AMP')&&okDrug('CAZ')){gl='ทารกแรกเกิด';rat=mk(['AMP','CAZ'],{n:'หลีกเลี่ยง ceftriaxone และ aminoglycoside ในทารกแรกเกิด'});}
  // Community, no severe allergy: ceftriaxone first for every ward, age and sex, even where it covers only about half of the
  // positive cultures; the percentage is shown and the note says when to go wider. Adult pneumonia and PD follow their guidelines above.
  if(C&&!S.all&&a>=28/365.25&&!gpos()&&S.gram!=='GND'&&p!=='PD'&&!(ad&&p==='SPUTUM')&&cro){const e=okDrug('ETP')?cov(c,['ETP']):0;
   rat=mk(['CRO'],{n:'ตัวเลขคิดเฉพาะรายที่เพาะเชื้อขึ้น'+(p==='URINE'?' เชื้อที่ไม่ครอบคลุมส่วนใหญ่เป็น ESBL และ Enterococcus':'')+(p==='PUS'?'<br><b>ฝีหรือ cellulitis ที่คิดถึง S. aureus หรือ Streptococcus:</b> cefazolin หรือ cloxacillin':'')
-   +(e>cro.p&&p!=='SPUTUM'?`<br><b>เคยพบเชื้อ ESBL หรือนอน รพ. หรือได้ยาปฏิชีวนะใน 90 วัน:</b> Ertapenem (${e}%)`:'')+'<br>ส่งเพาะเชื้อก่อนให้ยา และปรับตามผล'});}
+   +(e>cro.p&&p!=='SPUTUM'?`<br><b>เคยพบเชื้อ ESBL หรือนอน รพ. หรือได้ยาปฏิชีวนะใน 90 วัน:</b> Ertapenem (${e}%)`:'')+'<br>ขอให้ส่งเพาะเชื้อก่อนให้ยา และปรับยาตามผล'});}
  if(C&&!S.all&&!ad&&p==='PD'&&g0&&okDrug('CAZ')){gl='PD peritonitis: ISPD';rat=mk(['CFZ','CAZ'],{n:'ให้ทาง IP เป็นหลัก'});}
  if(C&&!S.all&&a<=28/365.25&&['SPUTUM','FLUID','PUS'].includes(p)&&!gpos()&&S.gram!=='GND'&&okDrug('CAZ')){gl='ทารกแรกเกิด';rat=mk([p==='PUS'?'CLOX':'AMP','CAZ']);}
  if(C&&!S.all&&p!=='PD'&&S.gram==='GPC'){const d=p==='URINE'?'CFZ':'CLOX',m='เสี่ยง MRSA (เคยพบ MRSA ล้างไต มีสายสวนหรือลิ้นหัวใจเทียม หรือนอน รพ. ใน 90 วัน): เพิ่ม vancomycin และปรึกษา ID';
@@ -194,7 +194,7 @@ function upd(){const c=cell(),k=crcl(),a=age();S.manual=0;
   const H=(n,t,d)=>`<span class="no">${n}</span><span><b>${t}</b><br>${d}</span>`,nt=(x,...m)=>[x.n,...m].filter(Boolean).join('<br>'),low=x=>x.p<70?`ครอบคลุม ${x.p}% ถ้าอาการหนักให้ใช้ข้อ 2`:'';
   h=(p.gl?`<div class="nt gl"><b>${p.gl}</b></div>`:'')+(p.rat?row(H(1,'Rational ที่สุด',p.gl?'ตาม guideline และผลเชื้อของ รพ.':'ยาตัวเดียวที่แคบพอ เลี่ยง carbapenem ถ้ามีตัวอื่น'),p.rat,nt(p.rat,low(p.rat)),'k2'):'')
    +row(H(2,'อาการหนัก','สำหรับ septic shock ใช้หลายตัวได้ถ้าจำเป็น'),p.max,nt(p.max,p.max.r.some(d=>RES.includes(d))?'มียากลุ่ม Reserve ควรปรึกษา ID ก่อนใช้':'',p.max.r.includes('VA')&&p.max.r.some(d=>d==='AK'||d==='COL')?`Vancomycin + ${NAME[p.max.r.find(d=>d==='AK'||d==='COL')].toLowerCase()} เป็นพิษต่อไตทั้งคู่ ติดตาม Cr ทุกวัน`:''),'k1')+(p.more?`<div class="nt">${p.more}</div>`:'');}}
- if(S.dept==='OB'&&S.sex==='F'&&!S.preg&&pregAge())h='<div class="nt"><b>ward OB: ตั้งครรภ์อยู่หรือไม่?</b> ติ๊ก "ตั้งครรภ์" ด้านบน แอปจะตัดยาที่ห้ามใช้ (FQ, aminoglycoside, tigecycline, colistin, Bactrim) ถ้าหลังคลอดแล้วไม่ต้องติ๊ก</div>'+h;
+ if(S.dept==='OB'&&S.sex==='F'&&!S.preg&&pregAge())h='<div class="nt"><b>ward OB: ผู้ป่วยตั้งครรภ์อยู่หรือไม่?</b> หากตั้งครรภ์ ขอให้ติ๊ก "ตั้งครรภ์" ด้านบน แอปจะตัดยาที่ห้ามใช้ (FQ, aminoglycoside, tigecycline, colistin, Bactrim) หากคลอดแล้วไม่ต้องติ๊ก</div>'+h;
  h+='<div class="nt"><b>ไม่ได้พิจารณาการทำงานของตับ และไม่ได้ตรวจ drug interaction</b></div>';
  if(S.src!=='CSF'&&GNOTE[S.gram])h+=`<div class="nt">${GNOTE[S.gram]}</div>`;
  h+=doseNote(sh);

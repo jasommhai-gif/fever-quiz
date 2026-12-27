@@ -157,4 +157,4 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 .pg h2{color:#0f5d4d}
 .yr{clear:right}@media(max-width:359px){.exam b{font-size:calc(16.5px*var(--fs))}}
 /* copyright notice at the end of every page; the quiz scripts replace what is inside main, so it is drawn here */
-main::after{content:"ห้ามนำข้อมูลไปใช้ที่อื่น\a © 2569 พฤฒิพงศ์ หนูเพชร · ID Hatyai สงวนลิขสิทธิ์\a ห้ามคัดลอกหรือดัดแปลงโดยไม่ได้รับอนุญาต\a ภาพ แบบฟอร์ม และเอกสารอ้างอิงของผู้อื่นเป็นลิขสิทธิ์ของเจ้าของเดิม";white-space:pre-line;display:block;margin-top:26px;padding-top:10px;border-top:2px solid var(--bad);font-size:calc(14px*var(--fs));font-weight:600;line-height:1.5;color:var(--bad)}
+main::after{content:"ไม่อนุญาตให้นำข้อมูลไปใช้ที่อื่น\a © 2569 พฤฒิพงศ์ หนูเพชร · ID Hatyai สงวนลิขสิทธิ์\a ไม่อนุญาตให้คัดลอกหรือดัดแปลงโดยไม่ได้รับอนุญาตจากผู้จัดทำ\a ภาพ แบบฟอร์ม และเอกสารอ้างอิงของผู้อื่นเป็นลิขสิทธิ์ของเจ้าของเดิม";white-space:pre-line;display:block;margin-top:26px;padding-top:10px;border-top:2px solid var(--bad);font-size:calc(14px*var(--fs));font-weight:600;line-height:1.5;color:var(--bad)}
