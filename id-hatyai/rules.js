@@ -77,7 +77,7 @@ document.getElementById('cdrug').addEventListener('change',contDraw);document.ge
 document.getElementById('rules').innerHTML=ruleList(['J2','PRE']);document.getElementById('allra').innerHTML=ruleList(['ID','RA','PRE','ORD','HOM','NOL']);
 document.querySelectorAll('[data-see]').forEach(x=>{x.innerHTML=see(...x.dataset.see.split(' '))});
 // ---- teaching clips (app/video, from cat-video/): to the right of the buttons on the first page, play only when tapped
-const CLIP={1:'ใช้ยาต่อเกิน 5 วันทำอย่างไร',2:'สั่งยากลับบ้าน',3:'ยา Pre-authorized และ จ2',4:'วิธีเลือกยา empiric ในแอปนี้',5:'สั่งยาวันหยุด',6:'ใบยาโหลดได้ที่ไหน',7:'เชื้อไม่มีผล sense ทำอย่างไร'};
+const CLIP={1:'ใช้ยาต่อเกิน 5 วันทำอย่างไร',2:'สั่งยากลับบ้าน',3:'ยา Pre-authorized และ จ2',4:'วิธีเลือกยา empiric ในแอปนี้',5:'สั่งยาวันหยุด',6:'ใบยาโหลดได้ที่ไหน',7:'เชื้อไม่มีผล sense ทำอย่างไร',8:'ผลเพาะเชื้อขึ้น Yeast ทำอย่างไร'};
 document.querySelectorAll('[data-play]').forEach(b=>b.setAttribute('aria-label','ดูคลิป: '+CLIP[b.dataset.play]));
 function vOpen(b,t,h,k){back=b;document.getElementById('fvt').textContent=t;document.getElementById('fvp').innerHTML=h;fv.className=k;fv.hidden=false;document.body.style.overflow='hidden';document.getElementById('fvp').scrollTop=0;document.getElementById('fvx').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;const n=b.dataset.play;vOpen(b,CLIP[n],`<video src="video/ep${n}.mp4" poster="video/ep${n}.webp" controls playsinline autoplay></video>`,'v')});
