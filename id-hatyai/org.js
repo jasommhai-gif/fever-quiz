@@ -33,7 +33,7 @@ const ORG=[
  ['Shewanella','','<b>Ceftazidime</b> 2 g q8h หรือ <b>Tazocin</b> 4.5 g q6h','ถามประวัติแผลสัมผัสน้ำทะเล','Tazocin S 100%, ceftazidime 95%, ciprofloxacin 95%, imipenem 75%<br>แล็บรายงานผล sense ราว 51% ของตัวอย่าง'],
  ['Comamonas','','<b>Tazocin</b> 4.5 g q6h หรือ '+CR,'','Tazocin S 93%, ceftriaxone 85%, ciprofloxacin 27%<br>แล็บรายงานผล sense ราว 59% ของตัวอย่าง'],
  ['HACEK','Aggregatibacter, Eikenella',CR,'Hemoculture ขึ้นให้คิดถึง endocarditis'],
- ['Brucella','','<b>Doxycycline</b> ร่วมกับ rifampicin หรือ aminoglycoside','โทรหาแพทย์ ID และแจ้งแล็บทันที เพราะติดเจ้าหน้าที่แล็บได้ ถามประวัติสัมผัสแพะหรือดื่มนมดิบ'],
+ ['Brucella','','<b>Doxycycline</b> ร่วมกับ rifampicin หรือ aminoglycoside<br><b>เด็กอายุ < 8 ปี ตั้งครรภ์ หรืออายุ < 1 ปี:</b> ไม่ใช้ doxycycline และ aminoglycoside ให้ปรึกษาแพทย์ ID เรื่องสูตรยา','โทรหาแพทย์ ID และแจ้งแล็บทันที เพราะติดเจ้าหน้าที่แล็บได้ ถามประวัติสัมผัสแพะหรือดื่มนมดิบ'],
  ['Gram-negative ที่พบน้อย','Agrobacterium, Bordetella, Kerstersia','ให้ยาตามตำแหน่งติดเชื้อและความรุนแรงก่อน','ข้อมูลน้อยเกินกว่าจะแนะนำยาเฉพาะเชื้อ']]],
 ['ยีสต์',[
  ['Trichosporon','T. asahii, T. inkin','<b>Voriconazole</b> (ใบ จ2) 6 mg/kg q12h 2 ครั้ง แล้ว 4 mg/kg q12h','<b>Micafungin ใช้ไม่ได้</b> (ดื้อโดยธรรมชาติ) ใน urine มักเป็น colonization'],
