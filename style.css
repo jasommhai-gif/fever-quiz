@@ -124,7 +124,7 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 .bar .r{font-size:calc(9px + 6px*var(--fs))}.bar .t{font-size:calc(14px + 8px*var(--fs))}.edu{font-size:13px}
 .dh>button{white-space:nowrap;font-size:calc(17px*min(var(--fs),1.12))}
 /* live class */
-.exam[data-k=live]{grid-column:1/-1;background:#9b2c5a}
+.exam[data-k=abx]{grid-column:1/-1}.exam[data-k=live]{grid-column:1/-1;background:#9b2c5a}
 .fld{display:block;margin-bottom:18px}.fld input{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit}.fld [name=code]{text-transform:uppercase;letter-spacing:.2em;font-weight:700}.fld [name=code]::placeholder{text-transform:none;letter-spacing:0;font-weight:400}.fld small{color:var(--mute)}
 .err{color:var(--bad);font-weight:600;margin:8px 0}.err:empty{display:none}.one1{grid-template-columns:1fr}
 .wait{padding:14px 16px;margin-bottom:16px;border-radius:12px;background:var(--tint)}
