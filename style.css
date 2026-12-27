@@ -156,5 +156,5 @@ h1+.ts{float:right;margin:2px 0 8px 12px}h1+.ts+*+*{clear:right}
 .pdfs{border:1.5px solid #b5d3ca;box-shadow:0 3px 10px #12293d14}.pdfs i{color:#e0631c}
 .pg h2{color:#0f5d4d}
 .yr{clear:right}@media(max-width:359px){.exam b{font-size:calc(16.5px*var(--fs))}}
-/* copyright notice at the end of every page */
-main::after{content:"© 2569 ID Hatyai สงวนลิขสิทธิ์\a ห้ามคัดลอก ดัดแปลง หรือนำข้อมูลไปใช้ที่อื่นโดยไม่ได้รับอนุญาต\a ภาพ แบบฟอร์ม และเอกสารอ้างอิงของผู้อื่นเป็นลิขสิทธิ์ของเจ้าของเดิม";white-space:pre-line;display:block;margin-top:26px;padding-top:10px;border-top:1px solid var(--line);font-size:calc(13px*var(--fs));line-height:1.5;color:var(--mute)}
+/* copyright notice at the end of every page; the quiz scripts replace what is inside main, so it is drawn here */
+main::after{content:"ห้ามนำข้อมูลไปใช้ที่อื่น\a © 2569 ID Hatyai สงวนลิขสิทธิ์\a ห้ามคัดลอกหรือดัดแปลงโดยไม่ได้รับอนุญาต\a ภาพ แบบฟอร์ม และเอกสารอ้างอิงของผู้อื่นเป็นลิขสิทธิ์ของเจ้าของเดิม";white-space:pre-line;display:block;margin-top:26px;padding-top:10px;border-top:2px solid var(--bad);font-size:calc(14px*var(--fs));font-weight:600;line-height:1.5;color:var(--bad)}
