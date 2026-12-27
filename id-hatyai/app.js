@@ -206,7 +206,14 @@ function upd(){const c=cell(),k=crcl(),a=age();S.manual=0;
   const H=(n,t,d)=>`<span class="no">${n}</span><span><b>${t}</b><br>${d}</span>`,nt=(x,...m)=>[x.n,...m].filter(Boolean).join('<br>'),low=x=>x.p<70?`ครอบคลุม ${x.p}% ถ้าอาการหนักให้ใช้ข้อ 2`:'';
   h=(p.gl?`<div class="nt gl"><b>${p.gl}</b></div>`:'')+(p.rat?row(H(1,'Rational ที่สุด',p.gl?'ตาม guideline และผลเชื้อของ รพ.':'ยาตัวเดียวที่แคบพอ เลี่ยง carbapenem ถ้ามีตัวอื่น'),p.rat,nt(p.rat,low(p.rat)),'k2'):'')
    +(p.rat&&JSON.stringify([p.rat.r,p.rat.add||[]])===JSON.stringify([p.max.r,p.max.add||[]])?'<div class="nt"><b>อาการหนัก (septic shock):</b> ใช้ยาชุดเดียวกับข้อ 1 ให้ขนาดเต็มและเริ่มให้เร็วที่สุด</div>':row(H(2,'อาการหนัก','สำหรับ septic shock ใช้หลายตัวได้ถ้าจำเป็น'),p.max,nt(p.max,p.max.r.some(d=>RES.includes(d))?'มียากลุ่ม Reserve ควรปรึกษา ID ก่อนใช้':'',p.max.r.includes('VA')&&p.max.r.some(d=>d==='AK'||d==='COL')?`Vancomycin + ${NAME[p.max.r.find(d=>d==='AK'||d==='COL')].toLowerCase()} เป็นพิษต่อไตทั้งคู่ ติดตาม Cr ทุกวัน`:'',p.max.r.includes('COL')&&p.max.r.length>=2?'<b>ประเมินใหม่ที่ 48–72 ชม. ตามผลเพาะเชื้อ:</b> หยุด colistin (และ sulbactam) ถ้าไม่พบ A. baumannii หรือเชื้อดื้อ carbapenem'+(p.max.r.includes('VA')?' และหยุด vancomycin ถ้าไม่พบ MRSA หรือเชื้อ Gram positive':''):''),'k1'))+(p.more?`<div class="nt">${p.more}</div>`:'');}}
- if(S.dept==='OB'&&S.sex==='F'&&!S.preg&&pregAge())h='<div class="nt"><b>ward OB: ผู้ป่วยตั้งครรภ์อยู่หรือไม่?</b> หากตั้งครรภ์ ขอให้ติ๊ก "ตั้งครรภ์" ด้านบน แอปจะตัดยาที่ห้ามใช้ (FQ, aminoglycoside, tigecycline, colistin, Bactrim) หากคลอดแล้วไม่ต้องติ๊ก</div>'+h;
+ {const aa=age(),w=[];
+  if(S.dept==='PED'&&aa!==null&&aa>=15)w.push('ward PED แต่ผู้ป่วยอายุ '+Math.round(aa)+' ปี');
+  if(S.dept==='OB'&&S.sex==='M')w.push('ward OB แต่ผู้ป่วยเป็นเพศชาย');
+  if(w.length)h='<div class="nt"><b>ข้อมูลอาจไม่ตรง:</b> '+w.join(' · ')+' ตัวเลขใช้ข้อมูลของ ward นี้ จึงอาจไม่ตรงกับผู้ป่วย ขอให้ตรวจ ward และอายุอีกครั้ง</div>'+h;
+  const cb=x=>x&&[...x.r,...(x.add||[])].some(d=>CARB.includes(d));
+  if(S.all&&S.src!=='CSF'){const q=pick(cell());if(q&&(cb(q.rat)||cb(q.max)))h='<div class="nt"><b>แพ้ penicillin/cephalosporin รุนแรง:</b> ยากลุ่ม carbapenem ใช้ได้ แต่ขอให้ระวัง cross-reactivity (ต่ำกว่า 1%) และเฝ้าระวังอาการแพ้ หากเคยมี anaphylaxis ขอให้ปรึกษา ID</div>'+h;}
+  if(S.gram==='GND'&&S.src==='URINE'&&S.ons==='H')h='<div class="nt"><b>A. baumannii ในปัสสาวะ มักเป็น colonization</b> โดยเฉพาะผู้ป่วยที่ใส่สายสวน หากไม่มีอาการติดเชื้อ ไม่จำเป็นต้องรักษา ให้เปลี่ยนหรือถอดสายสวน<br><b>ถ้าจะรักษา ขอให้ปรึกษา ID</b> ตัวเลือกคือ amikacin (ไวประมาณ 28% ตามข้อมูล รพ.) หรือ sulbactam ขนาดสูง (แพทย์ ID สั่ง) ส่วน colistin ไม่ใช้ในปัสสาวะ</div>'+h;}
+ if(S.dept==='OB'&&S.sex==='F'&&!S.preg&&age()!==null&&age()>=10&&age()<=55)h='<div class="nt"><b>ward OB: ผู้ป่วยตั้งครรภ์อยู่หรือไม่?</b> หากตั้งครรภ์ ขอให้ติ๊ก "ตั้งครรภ์" ด้านบน แอปจะตัดยาที่ห้ามใช้ (FQ, aminoglycoside, tigecycline, colistin, Bactrim) หากคลอดแล้วไม่ต้องติ๊ก</div>'+h;
  h+='<div class="nt"><b>ไม่ได้พิจารณาการทำงานของตับ และไม่ได้ตรวจ drug interaction</b></div>';
  if(S.src!=='CSF'&&GNOTE[S.gram])h+=`<div class="nt">${GNOTE[S.gram]}</div>`;
  h+=doseNote(sh);
