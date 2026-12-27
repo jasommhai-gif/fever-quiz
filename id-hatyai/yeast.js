@@ -14,7 +14,7 @@ const mg=(lo,hi,u='')=>{const w=num('yw');if(!w)return '';const r=x=>Math.round(
 function fcz(load,lo,hi=lo){const f=lo===hi?`${lo}`:`${lo}–${hi}`,h=lo===hi?`${lo/2}`:`${lo/2}–${hi/2}`,c=cc(),first=load?`${load} mg วันแรก แล้ว `:'';
  if(Y.rrt==='HD')return `${first}${f} mg หลังฟอก HD เฉพาะวันที่ฟอก`;if(Y.rrt==='CRRT'||Y.rrt==='PIRRT')return `${first}${Math.max(lo,400)===lo?f:Math.max(lo,400)} mg q24h`;
  if(Y.rrt==='PD'||(c!==null&&c<50))return `${first||`${f} mg วันแรก แล้ว `}${h} mg q24h <span class="sm">(ลดครึ่งหนึ่งตามไต)</span>`;return `${first}${f} mg q24h`;}
-const amb=(a,b)=>`${a===b?a:a+'–'+b} mg/kg q24h${mg(a,b)}`,AN='ระวังไตวาย K และ Mg ต่ำ ให้ NSS ก่อนให้ยา',mica='100 mg q24h ไม่ต้องปรับตามไต',fcs=()=>{const c=cc(),r=Y.rrt,q=r==='HD'?'q24–48h ให้หลังฟอกในวันที่ฟอก':r==='CRRT'||r==='PIRRT'?'q12–24h ปรึกษาเภสัชกร':r==='PD'?0:c===null||c>=40?'q6h':c>=20?'q12h':c>=10?'q24h':'q48h';return q?`25 mg/kg ${q}${mg(25,25)}`:'1 g q24h'},vcz=()=>`6 mg/kg q12h 2 ครั้ง${mg(6,6)} แล้ว 4 mg/kg q12h${mg(4,4)}`;
+const amb=(a,b)=>`${a===b?a:a+'–'+b} mg/kg q24h${mg(a,b)}`,AN='ระวังไตวาย K และ Mg ต่ำ ให้ NSS ก่อนให้ยา',mica='100 mg q24h ไม่ต้องปรับตามไต',fcs=()=>{const c=cc(),r=Y.rrt,q=r==='HD'?'q24–48h ให้หลังฟอกในวันที่ฟอก':r==='CRRT'||r==='PIRRT'?'q12–24h ให้ปรึกษาแพทย์ ID':r==='PD'?0:c===null||c>=40?'q6h':c>=20?'q12h':c>=10?'q24h':'q48h';return q?`25 mg/kg ${q}${mg(25,25)}`:'1 g q24h'},vcz=()=>`6 mg/kg q12h 2 ครั้ง${mg(6,6)} แล้ว 4 mg/kg q12h${mg(4,4)}`;
 const sen=(d,s=Y.sp)=>SP[s][1][d];
 const pc=d=>{const x=sen(d);return Array.isArray(x)?x:null};
 function card(n,t,rs,l,more,forms){const p=l.map(([d])=>pc(d)).filter(Boolean)[0];
