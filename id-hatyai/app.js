@@ -1,0 +1,186 @@
+'use strict';
+const A=window.ABX,DR=A.dr,$=i=>document.getElementById(i);
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),COV=un(A.cov),MIX=un(A.mix),NO=A.org.length;
+const NAME={AMP:'Ampicillin',PEN:'Penicillin G',CLOX:'Cloxacillin',CFZ:'Cefazolin',CRO:'Ceftriaxone',CAZ:'Ceftazidime',FEP:'Cefepime',AUG:'Augmentin',SCFP:'Sulperazone',TZP:'Tazocin',ETP:'Ertapenem',IPM:'Imipenem',MEM:'Meropenem',GEN:'Gentamicin',AK:'Amikacin',CIP:'Ciprofloxacin',LVX:'Levofloxacin',SXT:'Bactrim',DA:'Clindamycin',VA:'Vancomycin',COL:'Colistin',TGC:'Tigecycline',LNZ:'Linezolid',AZM:'Azithromycin',MTZ:'Metronidazole'};
+// lower = narrower / preferred first (follows WHO AWaRe order: Access < Watch < Reserve)
+const COST={AMP:1,PEN:1,CLOX:1,CFZ:1,SXT:1.5,GEN:2,DA:2,AUG:2,AK:2.5,CRO:3,CIP:3.5,LVX:4,CAZ:4,FEP:4.5,VA:4,TZP:5,SCFP:5,ETP:6,IPM:8,MEM:8,LNZ:9,TGC:9,COL:10};
+const PCN=['AMP','PEN','CLOX','AUG','TZP'],CEPH=['CFZ','CRO','CAZ','FEP','SCFP'],CARB=['ETP','IPM','MEM'],BL=[...PCN,...CEPH,...CARB],AG=['GEN','AK'],FQ=['CIP','LVX'],RES=['COL','TGC','LNZ'];
+// Not orderable here (person, 2026-12-27): no cefepime or gentamicin in the hospital; linezolid and tigecycline need ID.
+const OFF=['FEP','GEN','LNZ','TGC'];
+const PICK=[['Penicillin',['AMP','AUG','CLOX','PEN']],['Cephalosporin',['CFZ','CAZ','CRO']],['BL/BLI',['SCFP','TZP']],['Carbapenem',['ETP','IPM','MEM']],['อื่น ๆ',['AK','SXT','CIP','DA','COL','LVX','VA']]];
+const S={dept:'MED',icu:0,sex:'M',src:'BLOOD',ons:'C',all:0,preg:0,rrt:'0',gram:'0',rx:[]};
+const F=[['dept','Ward',[['MED','MED'],['SX','Sx'],['ORTHO','Ortho'],['OB','OB'],['PED','PED'],['OTHER','Other']]],['icu','อยู่ ICU',[[0,'ไม่ใช่'],[1,'ICU']]],['src','Specimen',[['BLOOD','Blood'],['URINE','Urine'],['SPUTUM','Sputum'],['PUS','Pus / tissue'],['CSF','CSF'],['PD','PD fluid'],['FLUID','น้ำในช่องอื่น (pleural, ascites, bile, ข้อ)']]],['ons','ที่มาของการติดเชื้อ',[['C','Community'],['H','Nosocomial (นอน รพ. ≥ 3 วัน)']]],['gram','Gram stain (ถ้ารู้)',[['0','ไม่รู้'],['GPC','GP cocci (cluster)'],['CHAIN','GP cocci in chain'],['GPB','GP bacilli'],['GNB','GN bacilli'],['GND','GN diplococci']]],['sex','เพศ',[['M','ชาย'],['F','หญิง']]]];
+const F2=[['rrt','ล้างไต',[['0','ไม่'],['HD','HD'],['SLED','SLED'],['CRRT','CRRT'],['PD','PD']]],['all','แพ้ penicillin/cephalosporin รุนแรง',[[0,'ไม่'],[1,'แพ้']]],['preg','ตั้งครรภ์',[[0,'ไม่'],[1,'ตั้งครรภ์']]]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function chips(host,def){$(host).innerHTML=def.filter(d=>d[0]!=='preg'||S.sex==='F').map(([k,l,o])=>`<div class="lb">${l}</div><div class="ch" role="group" aria-label="${l}">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join('')}</div>`).join('');}
+const val=i=>{const v=parseFloat($(i).value);return v>0?v:null};
+const age=()=>{const v=parseFloat($('age').value);if(!(v>=0))return null;return $('au').value==='y'?v:$('au').value==='m'?v/12:v/365.25};
+const ag=a=>a<1?0:a<15?1:a<40?2:a<65?3:4;
+function cell(){const a=age();if(a===null)return -1;return ((((A.src.indexOf(S.src)*2+(S.ons==='H'?1:0))*6+A.dept.indexOf(S.dept))*2+S.icu)*5+ag(a))*2+(S.sex==='F'?1:0);}
+const N=DR.length;
+function rid(r){const x=r.map(d=>DR.indexOf(d)).sort((p,q)=>p-q);if(x.length===1)return x[0];if(x.length===3){const k=x.map(i=>DR[i]).join();return A.nr-A.tri.length+A.tri.findIndex(t=>t.join()===k);}const[i,j]=x;return N+i*(2*N-i-1)/2+(j-i-1);}
+// Gram stain known: coverage among episodes with that morphology only (gram.js)
+const GR=window.GRAM,GC={};Object.keys(GR).forEach(k=>GC[k]=un(GR[k].cov));
+const cls=()=>GC[S.gram]?S.gram:'',gpos=()=>['GPC','CHAIN','GPB'].includes(S.gram);
+function gcell(){return (((A.src.indexOf(S.src)*2+(S.ons==='H'?1:0))*6+A.dept.indexOf(S.dept))*2+S.icu)*2+(ag(age())<=1?1:0);}
+const cov=(c,r)=>{const g=cls();return g?GC[g][gcell()*A.nr+rid(r)]:COV[c*A.nr+rid(r)]};
+// 3 or 4 drugs picked by hand (combo.js): best regimen with one drug fewer + stored gain. Until it is unpacked, or on
+// a browser that cannot unpack it, the best smaller regimen is shown as a lower limit.
+const CB=window.COMBO,CI=new Map();let CE=null;
+(()=>{const n=CB.pk.length,f=(a,k,i)=>{if(!k){CI.set(a.join(),CI.size);return}for(;i<n;i++)f([...a,i],k-1,i+1)};f([],3,0);f([],4,0);})();
+if(window.DecompressionStream)new Response(new Blob([un(CB.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b=>{CE=new Uint8Array(b);upd()}).catch(()=>{});
+function covN(c,r){if(r.length<3)return cov(c,r);const x=r.map(d=>CB.pk.indexOf(d)).sort((p,q)=>p-q),m=Math.max(...r.map((_,i)=>covN(c,r.filter((_,j)=>j!==i)))),g=cls();
+ return m+(CE?CE[CI.get(x.join())*CB.n+(g?CB.g[g]+gcell():c)]:0);}
+const MAXRX=4;
+const GEN1={GPC:['Staphylococcus'],CHAIN:['Streptococcus','Enterococcus']},gOf=n=>{const g=n.split(' ')[0];return GEN1.GPC.includes(g)?'GPC':GEN1.CHAIN.includes(g)?'CHAIN':['Neisseria','Moraxella'].includes(g)?'GND':g==='Listeria'?'GPB':'GNB'};
+function crcl(){const a=age(),w=val('wt'),cr=val('cr');if(a===null||a<18||!cr||!w)return null;return(140-a)*w/(72*cr)*(S.sex==='F'?.85:1);}
+const RRT=()=>S.rrt!=='0';
+const B=(c,l)=>{for(const[m,t]of l)if(c>=m)return t};
+const DOSE={ // c = CrCl; csf = meningitis dose
+AMP:(c,x)=>x?B(c,[[50,'2 g q4h'],[30,'2 g q8h'],[15,'2 g q12h'],[0,'2 g q24h']]):B(c,[[30,'2 g q6h'],[15,'2 g q8h'],[0,'2 g q12h']]),
+PEN:c=>B(c,[[50,'2–4 MU q4h'],[10,'75% ของขนาดปกติ q4h'],[0,'25–50% ของขนาดปกติ']]),CLOX:()=>'2 g q4–6h ไม่ต้องปรับตามไต',CFZ:c=>B(c,[[35,'2 g q8h'],[11,'1 g q12h'],[0,'1 g q24h']]),
+CRO:(c,x)=>x?'2 g q12h ไม่ต้องปรับตามไต':'2 g q24h ไม่ต้องปรับตามไต',CAZ:c=>B(c,[[51,'2 g q8h'],[31,'2 g q12h'],[16,'2 g q24h'],[0,'1 g q24h']]),FEP:c=>B(c,[[61,'2 g q8h'],[30,'2 g q12h'],[11,'2 g q24h'],[0,'1 g q24h']]),
+AUG:c=>B(c,[[30,'1.2 g IV q8h'],[10,'1.2 g แล้ว 600 mg q12h'],[0,'1.2 g แล้ว 600 mg q24h']]),SCFP:c=>B(c,[[30,'สูตร 1:1 2–4 g/วัน แบ่ง q12h (รุนแรงได้ถึง 8 g/วัน)'],[15,'จำกัด sulbactam ไม่เกิน 1 g q12h'],[0,'จำกัด sulbactam ไม่เกิน 500 mg q12h']]),
+TZP:c=>B(c,[[41,'4.5 g q6h'],[20,'3.375 g q6h'],[0,'2.25 g q6–8h']]),ETP:c=>B(c,[[31,'1 g q24h'],[0,'500 mg q24h']]),IPM:c=>B(c,[[60,'500 mg q6h'],[30,'500 mg q8h'],[15,'500 mg q12h'],[0,'ไม่แนะนำถ้าไม่ได้ล้างไต (เสี่ยงชัก)']]),
+MEM:(c,x)=>{const d=x?'2 g':'1 g',h=x?'1 g':'500 mg';return B(c,[[51,d+' q8h'],[26,d+' q12h'],[10,h+' q12h'],[0,h+' q24h']])},
+GEN:c=>B(c,[[60,'5 mg/kg q24h'],[40,'5 mg/kg q36h'],[20,'5 mg/kg q48h'],[0,'ให้ได้ครั้งเดียว ไม่ให้ซ้ำ แล้วเปลี่ยนยา']]),AK:c=>B(c,[[60,'15 mg/kg q24h'],[40,'15 mg/kg q36h'],[20,'15 mg/kg q48h'],[0,'ให้ได้ครั้งเดียว ไม่ให้ซ้ำ แล้วเปลี่ยนยา']]),
+CIP:c=>B(c,[[30,'400 mg IV q8–12h'],[0,'400 mg IV q24h']]),LVX:c=>B(c,[[50,'750 mg q24h'],[20,'750 mg q48h'],[0,'750 mg แล้ว 500 mg q48h']]),SXT:c=>B(c,[[31,'TMP 8–10 mg/kg/วัน แบ่ง q8–12h'],[15,'ลดเหลือ 50%'],[0,'ควรเลี่ยง']]),
+DA:()=>'600 mg q8h ไม่ต้องปรับตามไต',VA:c=>'load 25 mg/kg (ไม่เกิน 3 g) แล้ว '+B(c,[[50,'15–20 mg/kg q12h'],[20,'15–20 mg/kg q24h'],[0,'ให้ซ้ำเมื่อ level < 20 mg/L']]),
+COL:c=>'load 300 mg CBA แล้ว '+B(c,[[90,'360'],[80,'340'],[70,'300'],[60,'275'],[50,'245'],[40,'220'],[30,'195'],[20,'175'],[10,'160'],[5,'145'],[0,'130']])+' mg CBA/วัน แบ่ง q12h',
+TGC:()=>'load 100 mg แล้ว 50 mg q12h ไม่ต้องปรับตามไต',LNZ:()=>'600 mg q12h ไม่ต้องปรับตามไต',
+AZM:()=>'500 mg q24h ไม่ต้องปรับตามไต',MTZ:()=>'500 mg q8h ไม่ต้องปรับตามไต'};
+// Organism-specific doses (CrCl bands) that differ from the usual ones.
+const SDOSE={PA:{CAZ:c=>B(c,[[51,'2 g q8h'],[31,'2 g q12h'],[16,'2 g q24h'],[0,'1 g q24h']]),IPM:c=>B(c,[[90,'1 g q6h'],[60,'750 mg q8h'],[30,'500 mg q6h'],[15,'500 mg q12h'],[0,'ไม่แนะนำถ้าไม่ได้ล้างไต (เสี่ยงชัก)']]),
+ MEM:(c,x)=>x?DOSE.MEM(c,x):B(c,[[51,'1 g q8h (อาการหนักหรือ MIC สูง 2 g q8h)'],[26,'1 g q12h (อาการหนัก 2 g q12h)'],[10,'500 mg q12h (อาการหนัก 1 g q12h)'],[0,'500 mg q24h (อาการหนัก 1 g q24h)']]),CIP:c=>B(c,[[30,'400 mg IV q8h'],[0,'400 mg IV q12–24h']]),AK:c=>B(c,[[60,'15–20 mg/kg q24h'],[40,'15 mg/kg q36h'],[20,'15 mg/kg q48h'],[0,'ให้ได้ครั้งเดียว ไม่ให้ซ้ำ แล้วเปลี่ยนยา']])},
+MEL:{CAZ:c=>B(c,[[51,'2 g q6h'],[31,'2 g q8h'],[15,'2 g q12h'],[0,'2 g q24h']])}};
+// Dialysis doses. HD/CRRT/SLED: UNMC 2023, UCSF 2020, VUMC 2025; colistin: 2019 consensus. A drug missing here keeps its normal dose.
+const ASK='ไม่มีขนาดที่ตรวจสอบได้ ปรึกษาเภสัชกร',ONE='ให้ได้ครั้งเดียว ไม่ให้ซ้ำ แล้วเปลี่ยนยา';
+const DIAL={
+HD:{AMP:'2 g q12h',PEN:'2 MU q6h',CFZ:'2 g หลัง HD (3 g ถ้าเว้น 72 ชม.)',CAZ:'1 g q24h',FEP:'1 g q24h',AUG:'1.2 g แล้ว 600 mg q24h',SCFP:'จำกัด sulbactam ไม่เกิน 500 mg q12h',TZP:'2.25 g q8h',ETP:'500 mg q24h',IPM:'250–500 mg q12h',MEM:x=>x?'1 g q24h':'500 mg q24h',GEN:'2 mg/kg แล้ว 1 mg/kg หลัง HD',AK:'7.5 mg/kg แล้ว 5–7.5 mg/kg หลัง HD',CIP:'400 mg IV q24h',LVX:'750 mg แล้ว 500 mg q48h',SXT:'TMP 2.5–5 mg/kg/วัน',VA:'load 20–25 mg/kg แล้ว 7.5–10 mg/kg หลัง HD ทุกครั้ง',COL:'load 300 mg CBA แล้ว 130 mg/วัน (วัน HD 170–180 mg)'},
+SLED:{AMP:'2 g q8h',PEN:ASK,CFZ:'2 g q12h',CAZ:'2 g q12h',FEP:'2 g q12h',AUG:ASK,SCFP:ASK,TZP:'4.5 g q8h (หยดยาว)',ETP:'500 mg แล้ว 500 mg หลัง SLED',IPM:'500 mg q6h',MEM:x=>x?'2 g q12h':'1 g q12h',GEN:'1.7 mg/kg q24h',AK:'7.5 mg/kg q24h',CIP:ASK,LVX:'500–750 mg หลัง SLED',SXT:'TMP 10–15 mg/kg/วัน แบ่ง q8h',VA:'load 20–25 mg/kg แล้ว 15 mg/kg หลัง SLED',COL:'load 300 mg CBA แล้ว 130 mg/วัน บวก 10% ต่อชั่วโมงที่ทำ SLED'},
+CRRT:{AMP:'2 g q6–8h',PEN:'2–3 MU q4–6h',CFZ:'2 g q12h',CAZ:'2 g q12h',FEP:'load 2 g แล้ว 1 g q6–8h',AUG:ASK,SCFP:ASK,TZP:'4.5 g q8h (หยดยาว)',ETP:'1 g q24h',IPM:'500 mg q8h',MEM:x=>x?'2 g q8–12h':'1 g q8h',GEN:'5–7 mg/kg q48h',AK:'15 mg/kg q48h',CIP:'400 mg IV q12h',LVX:'750 mg แล้ว 500 mg q24h',SXT:'TMP 5–10 mg/kg/วัน แบ่ง q12h',VA:'load 20–25 mg/kg แล้ว 7.5–10 mg/kg q12h',COL:'load 300 mg CBA แล้ว 440 mg/วัน'},
+PD:{AMP:'1 g q12h',CAZ:'1 g q24h',TZP:'2.25 g q8h',IPM:'250–500 mg q12h',MEM:x=>x?'1 g q24h':'500 mg q24h',SXT:ASK,COL:'load 300 mg CBA แล้ว 130 mg/วัน',GEN:ONE,AK:ONE}};
+// PD peritonitis, intraperitoneal, one exchange a day with a dwell of at least 6 h (UNMC / ISPD)
+const IP={AK:'2 mg/kg วันละครั้ง',GEN:'0.6 mg/kg วันละครั้ง',CFZ:'15–20 mg/kg วันละครั้ง',FEP:'1 g วันละครั้ง',CAZ:'2 g วันละครั้ง',CRO:'1 g วันละครั้ง (2 g ถ้า > 80 kg)',MEM:'1 g วันละครั้ง',VA:'15–30 mg/kg ทุก 5–7 วัน'};
+function dose(d){const x=S.src==='CSF';if(RRT()){const v=DIAL[S.rrt][d];if(v)return typeof v==='function'?v(x):v;return DOSE[d](S.rrt==='PD'?5:999,x);}const c=crcl();return DOSE[d](c===null?999:c,x);}
+// Shown under the recommendations: these two organisms need other doses than the cards give.
+// Only the drugs that are recommended or picked (l), not every drug (person, 2026-12-27).
+function doseNote(l){const pa=['CAZ','TZP','MEM','IPM','CIP','AK'].filter(d=>l.includes(d)),me=['CAZ','MEM'].filter(d=>l.includes(d)),no=['CRO','ETP'].filter(d=>l.includes(d));if(!pa.length&&!me.length&&!no.length)return '';const a=age(),c=crcl(),k=c===null?999:c,L=(o,l)=>l.map(d=>`${NAME[d]} <b>${(SDOSE[o][d]||DOSE[d])(k,false)}</b>`).join('<br>');if(a<18||S.src==='CSF'||gpos()||S.gram==='GND')return '';
+ const h='<b>Pseudomonas และ melioidosis ใช้ขนาดยาไม่เหมือนเชื้ออื่น</b>';if(RRT())return `<div class="nt">${h}<br>ผู้ป่วยล้างไต ปรึกษา ID เรื่องขนาดยา</div>`;
+ return `<div class="nt dn">${h}<div class="sm">${c===null?'ขนาดไตปกติ':'ปรับตาม CrCl '+c.toFixed(0)+' แล้ว'}</div>${pa.length?`<p><u>Pseudomonas</u><br>${L('PA',pa)}</p>`:''}${me.length?`<p><u>Melioidosis</u> ปรึกษา ID<br>${L('MEL',me)}</p>`:''}${no.length?`<p>${no.map(d=>NAME[d]).join(', ')} ใช้ไม่ได้ทั้ง 2 เชื้อ</p>`:''}</div>`;}
+// Vancomycin is the only drug whose level this hospital can send (person's words, 2026-12-27).
+function vaLevel(){const m=S.rrt,c=crcl(),two='<b>เจาะ 2 หลอด:</b> ก่อน drip (ไม่เกิน 30 นาที) และหลัง drip หมด 1 ชม.';let t;
+ if(m==='HD')t='เจาะก่อน HD ครั้งที่ 3 แล้วอย่างน้อยสัปดาห์ละครั้ง เป้า 15–20 mg/L';
+ else if(m==='SLED')t='เจาะก่อน SLED ครั้งถัดไป เป้า 15–20 mg/L';
+ else if(m==='PD'||(m==='0'&&c!==null&&c<20))t='เจาะ level ที่ 24 ชม. หลัง load แล้วเจาะซ้ำก่อนให้ dose ถัดไปทุกครั้ง';
+ else t=two+'<br>'+(m==='CRRT'?'เริ่มเจาะใน 24 ชม. แรก':c!==null&&c<50?'เริ่มที่ dose ที่ 3 (q24h)':'เริ่มที่ dose ที่ 4 (q12h) ถ้าไตไม่คงที่หรือ shock ให้เจาะเร็วกว่านี้')+'<br>เป้า AUC 400–600 คำนวณจาก 2 ค่านี้ ไม่ใช้ trough 15–20 เป็นเป้าแล้ว';
+ return `<div class="nt lv"><b>Vancomycin level</b><br>${t}</div>`;}
+// Prolonged infusion for septic shock (option 1): SSC 2026. Hours per infusion; CRO and ETP are once daily, so not listed.
+const EI={TZP:4,CAZ:4,FEP:4,CFZ:4,MEM:3,IPM:3},FIRST={TZP:'4.5 g',CAZ:'2 g',FEP:'2 g',CFZ:'2 g',CRO:'2 g',ETP:'1 g',MEM:'1 g',IPM:'500 mg–1 g'};
+function prolong(r){const a=age();if(a===null||a<18)return '';const L=r.flatMap(d=>d==='MEM'&&imi(r)?['MEM','IPM']:[d]).filter(d=>FIRST[d]);if(!L.length)return '';
+ const c=crcl(),long=d=>EI[d]&&!['HD','PD'].includes(S.rrt)&&(RRT()||c===null||c>=(d==='TZP'?20:30)),y=L.filter(long);
+ return `<div class="ru ei"><b>Septic shock: ให้ยาแบบ prolonged infusion</b><div>1. Dose แรกเต็มขนาด หยด 30 นาที ไม่ลดตามไต: ${L.map(d=>NAME[d]+' '+FIRST[d]).join(' หรือ ')}</div>${y.length?`<div>2. Dose ต่อไปหยดยาว: ${y.map(d=>`<b>${NAME[d]} ${EI[d]} ชม.</b>`).join(' หรือ ')}</div>`:`<div>2. Dose ต่อไปหยด 30 นาทีตามปกติ ${L.some(d=>EI[d])?'เพราะไตขับยาช้า ระดับยาอยู่นานอยู่แล้ว':'เพราะยาให้วันละครั้ง'}</div>`}${y.includes('IPM')?'<div class="sm">Imipenem ผสมไม่เกิน 5 mg/mL (500 mg ใน 100 mL) เพราะยาเสื่อมเร็วเมื่ออากาศร้อน</div>':''}</div>`;}
+function doses(r){const a=age();if(a!==null&&a<18)return '<div class="sm">เด็ก: ใช้ขนาดยาตามน้ำหนักจากคู่มือยาเด็ก แอปนี้ยังไม่คำนวณให้</div>';
+ const L=r.flatMap(d=>d==='MEM'&&imi(r)?['MEM','IPM']:[d]);
+ return L.map((d,i)=>`<div class="ds">${d==='IPM'&&i&&L[i-1]==='MEM'?'หรือ ':''}<b>${NAME[d]}</b> ${dose(d)}${S.src==='PD'?`<br><span class="sm">ทาง IP: ${IP[d]||'ไม่มีขนาดที่ตรวจสอบได้'}</span>`:''}</div>`).join('')+(RRT()?`<div class="sm">ขนาดสำหรับ ${S.rrt}${S.rrt==='HD'?' วันล้างไตให้หลังล้าง':S.rrt==='PD'?' ยาที่ไม่มีข้อมูล PD โดยตรงใช้ขนาดของ CrCl < 10':''}</div>`:crcl()===null?'<div class="sm">ขนาดไตปกติ ใส่ Cr และน้ำหนักเพื่อปรับ</div>':'')+(r.some(d=>AG.includes(d))?'<div class="sm">รพ. ส่งระดับ aminoglycoside ไม่ได้: ใช้ช่วงสั้น ติดตาม Cr ทุกวัน</div>':'')+(r.includes('VA')?vaLevel():'');}
+// Meropenem and imipenem count as one choice (meropenem's coverage is shown) unless imipenem covers
+// more than 5 points better, which happens where Enterococcus faecalis is common, e.g. urine.
+const swap=r=>r.map(d=>d==='MEM'?'IPM':d),gain=r=>cov(cell(),swap(r))-cov(cell(),r);
+function imi(r){return !S.manual&&r.includes('MEM')&&S.src!=='CSF'&&okDrug('IPM')&&gain(r)<=5;}
+function carbOK(r){if(r.includes('IPM'))return gain(r.map(d=>d==='IPM'?'MEM':d))>5;if(r.includes('MEM'))return !(okDrug('IPM')&&gain(r)>5);return true;}
+const title=r=>r.map(d=>d==='MEM'&&imi(r)?'Meropenem หรือ Imipenem':NAME[d]).join(' + ');
+function okDrug(d){const a=age(),neo=a!==null&&a<=28/365.25,p=S.src;
+ if(AG.includes(d)&&(p==='PUS'||p==='SPUTUM'))return false; // poor penetration / inactivated in pus and sputum
+ if(OFF.includes(d))return false;
+ if(d==='SCFP')return false; // no CLSI breakpoint: selectable, never recommended (person's ruling 2026-12-27)
+ if(d==='LNZ')return false; // จ2: needs a confirmed organism, so never empiric
+ if(d==='FEP')return false; // not on the lab panel since 2025: selectable, never recommended
+ if(p==='URINE'&&['TGC','DA','LNZ','CLOX','PEN'].includes(d))return false;if((p==='BLOOD'||p==='PD')&&d==='TGC')return false;
+ if(a<18&&(FQ.includes(d)||d==='TGC'))return false;if(neo&&['CRO','SXT'].includes(d))return false;
+ if(S.preg&&S.sex==='F'&&[...FQ,...AG,'TGC','COL','SXT'].includes(d))return false;if(S.all&&(PCN.includes(d)||CEPH.includes(d)))return false;
+ const k=crcl(),c=RRT()?0:k===null?999:k;if(c<50&&AG.includes(d))return false;return !(c<15&&(d==='SXT'||(d==='IPM'&&!RRT())));}
+// Only regimens used in practice are ever recommended; any pair can still be looked up by hand.
+const ANTI=['SCFP','TZP','IPM','MEM'],MAIN=['CRO','CAZ','SCFP','TZP','ETP','IPM','MEM'];
+const POS=['PEN','AMP','AUG','CLOX','CFZ','CRO','VA'];
+function okPair(r){if(!r.every(okDrug))return false;const p=S.src;if(gpos())return r.length===1&&(POS.includes(r[0])||(p==='PUS'&&['DA','SXT'].includes(r[0])));const H=S.ons==='H',a=age(),has=d=>r.includes(d),oth=d=>r.find(x=>x!==d);
+ if(r.length===1){const d=r[0];if(['VA','COL','TGC','LNZ','PEN'].includes(d))return false;if([...AG,'CIP'].includes(d))return p==='URINE';
+  if(d==='SXT')return p==='URINE'||p==='PUS';if(d==='DA'||d==='CLOX')return p==='PUS';if(d==='LVX')return p!=='BLOOD'&&p!=='PD';return true;}
+ if(has('VA')){const o=oth('VA');return p!=='URINE'&&(MAIN.includes(o)||(S.all&&['LVX','CIP','AK','GEN'].includes(o)));}
+ if(has('LNZ'))return H&&ANTI.includes(oth('LNZ'));if(has('COL'))return H&&ANTI.includes(oth('COL'));
+ if(has('TGC'))return H&&['PUS','FLUID','SPUTUM'].includes(p)&&ANTI.includes(oth('TGC'));
+ if(has('AK'))return MAIN.includes(oth('AK'))||(has('AMP')&&(a<1||S.dept==='OB'));
+ if(has('DA'))return p==='PUS'&&(has('CRO')||has('CAZ'));if(has('LVX'))return p==='SPUTUM'&&['CRO','CAZ','SCFP','TZP','MEM'].includes(oth('LVX'));return false;}
+const ALL=[];DR.forEach((d,i)=>{ALL.push([d]);DR.slice(i+1).forEach(e=>ALL.push([d,e]))});
+const cost=r=>r.reduce((s,d)=>s+COST[d],0)+(r.length>1?3:0)+(r.includes('VA')&&r.includes('TZP')?2:0);
+// Two options (person, 2026-12-27; the kidney-safe one was dropped): 1 one drug that is good enough, or the guideline
+// regimen when the disease has one; 2 very ill: the only place for an aminoglycoside, up to three drugs when needed.
+const hasC=r=>r.some(d=>CARB.includes(d)),APS=['CAZ','TZP','IPM','MEM'],SEVERE=['CRO',...APS];
+function pick(c){const L=ALL.filter(r=>okPair(r)&&carbOK(r)).map(r=>({r,p:cov(c,r),k:cost(r)}));if(!L.length)return null;
+ const a=age(),ad=a>=18,p=S.src,C=S.ons==='C',g0=S.gram==='0',mk=(r,o)=>({r,p:cov(c,r),...o}),byK=(q,w)=>q.k-w.k||w.p-q.p;
+ const best=l=>{const m=Math.max(...l.map(x=>x.p));return l.filter(x=>x.p>=m-1).sort(byK)[0]};
+ const near=(l,n)=>{const m=Math.max(...l.map(x=>x.p));return l.filter(x=>x.p>=m-n).sort((q,w)=>hasC(q.r)-hasC(w.r)||byK(q,w))[0]};
+ const one=l=>{const n=l.filter(x=>!hasC(x.r)),t=n.filter(x=>x.p>=80).sort(byK)[0];if(t)return t;const cro=C&&!gpos()&&l.find(x=>x.r[0]==='CRO'&&x.p>=60);if(cro)return cro;
+  for(const q of [n.filter(x=>x.p>=(C?60:70)),l.filter(x=>x.p>=70)])if(q.length)return near(q,5);const ap=l.filter(x=>APS.includes(x.r[0]));return ap.length?near(ap,10):l.length?near(l,5):null;};
+ const sg=L.filter(x=>x.r.length===1&&!x.r.some(d=>AG.includes(d)||RES.includes(d)||(d==='LVX'&&!S.all))),cro=sg.find(x=>x.r[0]==='CRO');
+ // a third drug only when it adds at least 5 points
+ const top3=l=>{const m=best(l),t=A.tri.filter(r=>r.every(okDrug)&&m.r.some(d=>r.includes(d))&&carbOK(r)&&r.filter(d=>d!=='VA').every(d=>d==='AK'||d==='COL'||okPair([d,'VA']))&&okPair(r.filter(d=>d!=='VA'))).map(r=>({r,p:cov(c,r),k:cost(r)}));if(t.length){const b=best(t);if(b.p>=m.p+5)return{...b,r:[...b.r].sort((q,w)=>(q==='VA')-(w==='VA')||AG.includes(q)-AG.includes(w)||(q==='COL')-(w==='COL'))};}return m;};
+ let rat=one(sg),max=top3(L),gl='',more='';
+ if(ad&&p==='SPUTUM'&&C&&S.gram!=='GPC'){gl='CAP: ATS/IDSA 2019, ATS 2025';const lv=okDrug('LVX');
+  if(cro){rat=mk(['CRO'],{add:['AZM'],n:lv?`<b>หรือ Levofloxacin ตัวเดียว</b> ${dose('LVX')} (${cov(c,['LVX'])}%) เลี่ยงถ้าสงสัย TB`:''});}
+  else if(lv)rat=mk(['LVX'],{n:'เลี่ยงถ้าสงสัย TB'});
+  const s2=sg.filter(x=>SEVERE.includes(x.r[0])&&x.p>0);if(s2.length){const m=best(s2),v=okPair([m.r[0],'VA'])&&cov(c,[m.r[0],'VA'])>=m.p+5;max=mk(v?[m.r[0],'VA']:m.r,{add:['AZM'],n:(lv?'ใช้ levofloxacin แทน azithromycin ได้<br>':'')+(cro&&m.r[0]!=='CRO'?`ไม่มีความเสี่ยงต่อ Pseudomonas หรือ melioidosis: ceftriaxone + azithromycin (${cov(c,['CRO'])}%)<br>`:'')+(v?'':'เคยพบ MRSA หรือนอน รพ. และได้ยาฉีดใน 90 วัน: เพิ่ม vancomycin')});}}
+ else if(ad&&p==='SPUTUM'&&!C&&!gpos()){gl='HAP/VAP: IDSA/ATS 2016';const h=sg.filter(x=>APS.includes(x.r[0]));if(h.length)rat=one(h);
+  const h2=L.filter(x=>x.r.some(d=>APS.includes(d)));if(h2.length){max=top3(h2);if(!max.r.includes('VA'))max={...max,n:'เสี่ยง MRSA หรือ septic shock: เพิ่ม vancomycin'};}}
+ else if(ad&&p==='PD'&&g0&&!S.all&&okDrug('CAZ')){gl='PD peritonitis: ISPD 2022';const z=mk(['CFZ','CAZ']),v=mk(['VA','CAZ']);rat=v.p-z.p>10?v:z;
+  more='ให้ทาง IP เป็นหลัก ถ้ามี sepsis ให้ทาง IV · ให้ nystatin กินป้องกันเชื้อราระหว่างได้ยาปฏิชีวนะ';}
+ else if(ad&&p==='URINE'&&!gpos()){gl='Complicated UTI: IDSA 2025';}
+ else if(a<=28/365.25&&C&&p==='BLOOD'&&!gpos()&&okPair(['AMP','AK'])){gl='ทารกแรกเกิด';rat=mk(['AMP','AK'],{n:'ทารกแรกเกิดเป็นข้อยกเว้นที่ใช้ aminoglycoside เป็นตัวแรก'});}
+ if(ad&&p==='PUS'){more='<b>Necrotizing fasciitis (IDSA 2014):</b> '+(S.all?'แพ้ β-lactam ปรึกษา ID':'Tazocin หรือ meropenem + vancomycin + clindamycin')+' และตามศัลยแพทย์ทันที';}
+ if(ad&&p==='FLUID'&&!gpos()&&!S.all){more='<b>SBP:</b> '+(C?'ceftriaxone':'ใช้ข้อ 1 หรือ 2')+'<br><b>ช่องท้องหรือทางเดินน้ำดีที่ต้องคลุม anaerobe:</b> ถ้าใช้ ceftriaxone หรือ ceftazidime ให้เพิ่ม metronidazole '+DOSE.MTZ();}
+ if(p==='BLOOD')more='ถ้ารู้แหล่งติดเชื้อแล้ว ให้เลือก specimen ของแหล่งนั้น เช่น sputum ถ้าเป็น pneumonia ยาจะตรงกับ guideline ของโรค';
+ if(rat&&!rat.n&&rat.r.length===1&&rat.p<80&&!gpos()){const w=sg.filter(x=>x.p>=rat.p+5&&!hasC(x.r)&&x.r[0]!==rat.r[0]).sort((q,w)=>w.p-q.p)[0]||sg.filter(x=>x.p>=rat.p+5).sort((q,w)=>w.p-q.p)[0];if(w)rat={...rat,n:`ถ้าต้องการกว้างขึ้นแต่ยังไม่ถึงข้อ 2: ${title(w.r)} (${w.p}%)`};}
+ return{max,rat,gl,more};}
+const row=(t,x,n,k='')=>`<div class="r ${k}"><div class="t">${t}</div><div class="hd"><b>${title([...x.r,...(x.add||[])])}</b><span class="pc">${x.p}%</span></div><div class="bar"><i style="width:${x.p}%"></i></div>${k==='k1'?prolong(x.r):''}${doses([...x.r,...(x.add||[])])}${ruleOf(x.r.flatMap(d=>d==='MEM'&&imi(x.r)?['MEM','IPM']:[d]))}${n?`<div class="nt">${n}</div>`:''}</div>`;
+function meningitis(){const a=age(),neo=a<=28/365.25;const r=S.ons==='H'?['VA','MEM']:neo?null:['CRO','VA'];
+ let h=`<div class="nt">CSF เพาะเชื้อขึ้นเพียงไม่กี่สิบรายใน 5 ปี ข้อมูลไม่พอให้คำนวณยา จึงแสดงสูตรมาตรฐานแทน</div>`;
+ if(!r)return h+'<div class="ds"><b>ทารกแรกเกิด:</b> ampicillin + cefotaxime (หรือ aminoglycoside) เลี่ยง ceftriaxone</div>';
+ if(S.all&&r.includes('CRO'))return h+'<div class="ds">แพ้ β-lactam รุนแรง: ปรึกษา ID</div>';
+ return h+`<div class="ds"><b>${r.map(d=>NAME[d]).join(' + ')}</b></div>${doses(r)}${S.ons==='C'&&(a>=50||S.preg)?'<div class="ds">เพิ่ม ampicillin เพื่อครอบคลุม Listeria (อายุ ≥ 50 ปี ตั้งครรภ์ หรือภูมิคุ้มกันต่ำ)</div>':''}${S.ons==='C'&&!neo?'<div class="ds sm">ให้ dexamethasone ก่อนหรือพร้อมยาเข็มแรก</div>':''}`;}
+const ID='<div class="nt"><b>แนะนำปรึกษา ID</b> ถ้าจะรักษา</div>';
+function gramFixed(){if(S.gram==='GPB')return `<div class="ds"><b>GP bacilli</b> ที่พบบ่อยคือ Corynebacterium และ Bacillus มักเป็น contamination ถ้าขึ้นขวดเดียวให้เจาะ hemoculture ซ้ำก่อน</div><div class="r k2"><div class="hd"><b>Vancomycin</b></div><div class="ds">ถ้าคิดว่าเป็นเชื้อจริง</div>${doses(['VA'])}${ruleOf(['VA'])}</div>${S.all?'':`<div class="r k2"><div class="hd"><b>เพิ่ม Ampicillin</b></div><div class="ds">ถ้าสงสัย Listeria: อายุ ≥ 50 ปี ตั้งครรภ์ หรือภูมิคุ้มกันต่ำ</div>${doses(['AMP'])}</div>`}<div class="sm">ข้อมูลน้อยเกินกว่าจะคำนวณโอกาสตรงเชื้อ</div>`+ID;
+ const h=S.all?'<div class="nt">แพ้ β-lactam รุนแรง: ปรึกษา ID</div>':`<div class="r k2"><div class="hd"><b>Ceftriaxone</b></div>${doses(['CRO'])}</div>`;
+ return '<div class="ds"><b>GN diplococci</b> คือ Neisseria หรือ Moraxella</div>'+h+(S.ons==='H'?'<div class="nt">ผู้ป่วย nosocomial: Acinetobacter ย้อมแล้วอาจดูเหมือน diplococci ถ้าสงสัยให้เลือก GN bacilli แทน</div>':'')+'<div class="sm">ข้อมูลน้อยเกินกว่าจะคำนวณโอกาสตรงเชื้อ</div>'+ID;}
+const gramCsf=()=>{const m={GPC:'Staphylococcus: ใช้ vancomycin คิดถึงผู้ป่วยหลังผ่าตัดสมองหรือมี shunt',CHAIN:'S. pneumoniae หรือ S. suis: ceftriaxone + vancomycin',GPB:'คิดถึง Listeria: ต้องมี ampicillin',GNB:'Community: ceftriaxone, nosocomial: meropenem ขนาด CNS',GND:'N. meningitidis: ceftriaxone และแยกผู้ป่วยแบบ droplet'}[S.gram];return (m?`<div class="nt"><b>Gram stain:</b> ${m}</div>`:'')+'<div class="nt">สงสัย Pseudomonas หรือ melioidosis ที่ CNS: meropenem 2 g q8h (ไตปกติ) และปรึกษา ID</div>'};
+const GNOTE={GPC:'ถ้าผลออกเป็น MSSA ให้เปลี่ยนเป็น cefazolin หรือ cloxacillin ซึ่งได้ผลดีกว่า vancomycin · hemoculture ขึ้นขวดเดียวอาจเป็น CoNS ที่ปนเปื้อน',CHAIN:'เป็นได้ทั้ง Streptococcus และ Enterococcus: cephalosporin ไม่ครอบคลุม Enterococcus'};
+function draw(){if(S.sex!=='F')S.preg=0;chips('f',F);chips('f2',F2);
+ $('dg').innerHTML=PICK.map(([g,l])=>`<div class="dl">${g}</div><div class="dc">${l.map(d=>`<button data-d="${d}" aria-pressed="${S.rx.includes(d)}"${S.rx.length>=MAXRX&&!S.rx.includes(d)?' disabled':''}>${NAME[d]}</button>`).join('')}</div>`).join('')+(S.rx.length>=MAXRX?`<div class="sm">ครบ ${MAXRX} ตัวแล้ว แตะยาที่เลือกไว้เพื่อเอาออก</div>`:'');upd();}
+function upd(){const c=cell(),k=crcl(),a=age();S.manual=0;
+ $('crcl').innerHTML=RRT()?`ใช้ขนาดยาสำหรับ <b>${S.rrt}</b>`:k!==null?`<b>CrCl ${k.toFixed(0)}</b> mL/min <span class="sm">(Cockcroft-Gault)</span>${k<50?'<div class="nt">ถ้าเป็น AKI ค่านี้เชื่อถือไม่ได้ และไม่ควรลดขนาด β-lactam ใน 24–48 ชั่วโมงแรก</div>':''}`:`<span class="sm">${a!==null&&a<18?'เด็ก: แอปนี้ยังไม่คำนวณการทำงานของไต':'ใส่ Cr และน้ำหนักเพื่อคำนวณ CrCl'}</span>`;
+ if(c<0){$('rec').textContent='ใส่อายุก่อน';$('mine').innerHTML='';$('mix').innerHTML='';return}
+ const k1=cls();let all=[...Array(NO).keys()].map(i=>[i,MIX[c*NO+i]]);if(k1){all=all.filter(x=>gOf(A.org[x[0]])===k1);const t=all.reduce((q,x)=>q+x[1],0)||1;all=all.map(x=>[x[0],Math.round(100*x[1]/t)])}
+ const top=all.filter(x=>x[1]>=3).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ if(S.rx.length){S.manual=1;const p=covN(c,S.rx),bad=S.rx.filter(d=>!okDrug(d)&&d!=='FEP'&&d!=='SCFP');let h=row('โอกาสตรงเชื้อ',{r:S.rx,p},[S.rx.length>2&&!CE?'เครื่องนี้คำนวณยา 3–4 ตัวไม่ได้ ตัวเลขนี้เป็นค่าต่ำสุด ค่าจริงอาจสูงกว่า':'',S.rx.includes('SCFP')?'Sulperazone: <b>CLSI ไม่มีเกณฑ์แปลผล</b> ตัวเลขนี้จึงเชื่อถือได้จำกัด และแอปไม่แนะนำเป็นยา empiric':'',S.rx.includes('FEP')?'แล็บไม่ได้รายงาน cefepime ตั้งแต่ปี 2025 ตัวเลขนี้จึงเป็นค่าประมาณ':'',bad.length?bad.map(d=>NAME[d]).join(', ')+' ไม่เหมาะกับผู้ป่วยหรือตำแหน่งติดเชื้อนี้':''].filter(Boolean).join('<br>'));
+  h+=`<table><tr><th>เชื้อ</th><th>พบ</th>${S.rx.map(d=>`<th>${d} %S</th>`).join('')}</tr>${top.map(([i,q])=>{const o=A.orgs[i+S.ons];return `<tr><td>${esc(A.org[i])}</td><td>${q}%</td>${S.rx.map(d=>{const v=o.s?o.s[DR.indexOf(d)]:null;return v===null?'<td>–</td>':`<td class="${v<50?'lo':''}">${v}</td>`}).join('')}</tr>`}).join('')}</table><div class="sm">%S เป็นค่าของทั้งโรงพยาบาล แยก community/nosocomial</div>`;$('mine').innerHTML=h;S.manual=0}else $('mine').innerHTML='<p class="sm">แตะเลือกยาเพื่อดูโอกาสตรงเชื้อ</p>';
+ const n=A.n[c],few=n[1]<30;let h='',sh=[...S.rx];
+ if(S.src==='CSF')h=meningitis()+gramCsf();else if(S.gram==='GPB'||S.gram==='GND')h=gramFixed();else{const p=pick(c);if(p)[p.rat,p.max].forEach(x=>x&&sh.push(...x.r,...(imi(x.r)?['IPM']:[])));if(!p)h='<p>ไม่มียาที่ผ่านเงื่อนไข ปรึกษา ID</p>';else{
+  const H=(n,t,d)=>`<span class="no">${n}</span><span><b>${t}</b><br>${d}</span>`,nt=(x,...m)=>[x.n,...m].filter(Boolean).join('<br>'),low=x=>x.p<70?`ครอบคลุม ${x.p}% ถ้าอาการหนักให้ใช้ข้อ 2`:'';
+  h=(p.gl?`<div class="nt gl"><b>${p.gl}</b></div>`:'')+(p.rat?row(H(1,'Rational ที่สุด',p.gl?'ตาม guideline และผลเชื้อของ รพ.':'ยาตัวเดียวที่แคบพอ เลี่ยง carbapenem ถ้ามีตัวอื่น'),p.rat,nt(p.rat,low(p.rat)),'k2'):'')
+   +row(H(2,'อาการหนัก','สำหรับ septic shock ใช้ได้ถึง 3 ตัวถ้าจำเป็น'),p.max,nt(p.max,p.max.r.some(d=>RES.includes(d))?'มียากลุ่ม Reserve ควรปรึกษา ID ก่อนใช้':'',p.max.r.includes('VA')&&p.max.r.some(d=>d==='AK'||d==='COL')?`Vancomycin + ${NAME[p.max.r.find(d=>d==='AK'||d==='COL')].toLowerCase()} เป็นพิษต่อไตทั้งคู่ ติดตาม Cr ทุกวัน`:''),'k1')+(p.more?`<div class="nt">${p.more}</div>`:'');}}
+ h+='<div class="nt"><b>ไม่ได้พิจารณาการทำงานของตับ และไม่ได้ตรวจ drug interaction</b></div>';
+ if(S.src!=='CSF'&&GNOTE[S.gram])h+=`<div class="nt">${GNOTE[S.gram]}</div>`;
+ h+=doseNote(sh);
+ if(!gpos()&&S.gram!=='GND'&&S.ons==='C'&&['BLOOD','SPUTUM','PUS'].includes(S.src))h+='<div class="nt">เบาหวาน ไตวาย หรือสัมผัสดินและน้ำ: คิดถึง melioidosis ซึ่ง ceftriaxone ไม่พอ ใช้ ceftazidime หรือ meropenem</div>';
+ if(S.ons==='C'&&S.src==='SPUTUM')h+='<div class="sm">ตัวเลข % ไม่รวมเชื้อ atypical เพราะเพาะไม่ขึ้น azithromycin หรือ levofloxacin ครอบคลุมส่วนนี้</div>';
+ if(S.src==='SPUTUM')h+='<div class="sm">เชื้อใน sputum อาจเป็นแค่ colonization ตัวเลขจึงอาจต่ำกว่าความจริง</div>';
+ if(cls()&&S.src!=='CSF'){const m=GR[cls()].n[A.src.indexOf(S.src)*2+(S.ons==='H'?1:0)];h+=`<div class="sm">คิดจากผู้ป่วยที่เพาะขึ้นเชื้อชนิดที่เห็นใน gram stain เท่านั้น จาก specimen นี้ ${m?'ประมาณ '+m.toLocaleString():'น้อยกว่า 10'} ราย</div>`}else if(S.src!=='CSF'&&S.gram!=='0'){}else h+=`<div class="sm">ข้อมูลของ ward และ specimen นี้: ${n[1]<10?'น้อยกว่า 10':'ประมาณ '+n[1].toLocaleString()} ราย${few?' <b class="lo">ข้อมูลน้อย ใช้ค่าของทั้งโรงพยาบาลช่วยถ่วง</b>':''} · ตรงทั้งอายุและเพศ: ${n[0]<10?'น้อยกว่า 10':'ประมาณ '+n[0].toLocaleString()} ราย</div>`;$('rec').innerHTML=h;
+ $('mix').innerHTML=top.map(([i,q])=>`<div class="hd"><i>${esc(A.org[i])}</i><span>${q}%</span></div><div class="bar"><i style="width:${q}%"></i></div>`).join('');}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='home'||b.dataset.c||b.dataset.go)return;if(b.dataset.k){const v=b.dataset.v;S[b.dataset.k]=/^[01]$/.test(v)&&!['rrt','gram'].includes(b.dataset.k)?+v:v}else if(b.dataset.d){const d=b.dataset.d;S.rx=S.rx.includes(d)?S.rx.filter(x=>x!==d):S.rx.length<MAXRX?[...S.rx,d]:S.rx}draw()});
+['age','au','wt','cr'].forEach(i=>$(i).addEventListener('input',upd));draw();
+// Topics on the first page; each can be linked to directly (#emp, #org, #cont, #j2, #out) from the site menu.
+const TOP={start:'ID Hatyai',emp:'เลือกยา empiric',cont:'ขอใช้ยาต่อทำอย่างไร',org:'เชื้อที่ไม่มีผล sense (รวมเชื้อรา)',j2:'ใบ จ2 หรือ Pre-authorized',out:'สั่ง restricted ATB กลับบ้านทำอย่างไร'};
+function view(v){v=TOP[v]?v:'start';Object.keys(TOP).forEach(i=>$('v-'+i).hidden=i!==v);$('home').hidden=v==='start'&&!!window.NOSITE;$('home').textContent=v==='start'?'‹ เว็บหลัก':'‹ หน้าแรก';$('ttl').textContent=TOP[v];$('sub').hidden=v!=='emp'&&v!=='start';$('sub').textContent=(v==='emp'?'จากผลเพาะเชื้อของโรงพยาบาล ม.ค. 2022 – ต.ค. 2026':'สั่ง ATB · VDO · Lecture')+' · ใช้ช่วยตัดสินใจ ไม่แทนดุลยพินิจแพทย์';window.scrollTo(0,0);cur=v;}
+let cur='start';const go=v=>{view(v);try{history.pushState(null,'',v==='start'?location.pathname:'#'+v)}catch(e){}};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+window.addEventListener('popstate',()=>view(location.hash.slice(1)));view(location.hash.slice(1));
+$('home').addEventListener('click',()=>cur==='start'?location.assign('../'):go('start'));
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
