@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Empiric antibiotic</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d4f4a">
+<style>
+:root{--ink:#16302e;--mut:#5b7370;--bg:#f1f5f4;--card:#fff;--line:#d5e0de;--a:#0d4f4a;--soft:#e0efec;--warn:#8a4b00;--wbg:#fff3df;--bad:#a32920}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--a);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}#home{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;margin:0 0 10px;border:1px solid #ffffff80;border-radius:9px;background:none;color:#fff}h1{font-size:20px;margin:0}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:640px;margin:auto;padding:12px 16px 60px}section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+h2{font-size:16px;margin:0 0 8px}.lb{font-size:13px;color:var(--mut);margin:10px 0 4px}.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{font:inherit;font-size:15px;min-height:44px;padding:6px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.ch button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:13px;color:var(--mut);display:block}input,select{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:#fff;color:var(--ink)}
+.ag{display:flex;gap:6px}.ag select{width:92px}
+.r{border-top:1px solid var(--line);padding:12px 0}.r:first-of-type{border-top:0}.r .t{font-size:13px;color:var(--mut)}.hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hd b{font-size:18px}.pc{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin:4px 0 8px}.bar i{display:block;height:100%;border-radius:3px;background:var(--a)}
+.ds{font-size:14px;margin:4px 0}.nt{background:var(--wbg);color:var(--warn);border-radius:9px;padding:8px 10px;font-size:14px;margin:8px 0}.sm{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;font-style:italic}th{font-weight:500;color:var(--mut);font-style:normal!important}.lo{color:var(--bad);font-weight:600}
+</style></head><body><header><button id="home" type="button">‹ กลับหน้าแรก</button><h1>Empiric antibiotic</h1><p>จากผลเพาะเชื้อของโรงพยาบาล ม.ค. 2022 – ต.ค. 2026 · ต้นแบบ ยังไม่ใช้ตัดสินใจรักษา</p></header>
+<main><section><h2>ผู้ป่วย</h2><div id="f"></div>
+<div class="g" style="margin-top:10px"><label>อายุ<span class="ag"><input id="age" type="number" inputmode="decimal" min="0" value="60"><select id="au"><option value="y">ปี</option><option value="m">เดือน</option><option value="d">วัน</option></select></span></label>
+<label>น้ำหนัก (kg)<input id="wt" type="number" inputmode="decimal"></label><label>Creatinine (mg/dL)<input id="cr" type="number" inputmode="decimal" step="0.1"></label><label>ส่วนสูง (cm)<input id="ht" type="number" inputmode="decimal"></label></div>
+<div id="f2"></div><div id="crcl" class="ds"></div></section>
+<section><h2>ยาที่จะสั่ง <span class="sm">(เลือกได้ 1–2 ตัว)</span></h2><div class="ch" id="dg"></div><div id="mine"></div></section>
+<section><h2>ยาที่แนะนำ</h2><div id="rec"></div></section><section><h2>เชื้อที่พบบ่อยในผู้ป่วยกลุ่มนี้</h2><div id="mix"></div></section>
+<section class="sm"><b>อ่านตัวเลขอย่างไร</b><br>โอกาสตรงเชื้อ = สัดส่วนผู้ป่วยที่ยา (หรือคู่ยา) ครอบคลุมเชื้อก่อโรค<u>ทุกตัว</u>ที่เพาะขึ้น คิดเฉพาะรายที่เพาะเชื้อขึ้น จึงไม่รวม scrub typhus, leptospirosis, TB, ไวรัส, เชื้อรา, anaerobe และ atypical pneumonia<br>Colistin นับผล I ว่าครอบคลุม เพราะ CLSI ไม่มีเกณฑ์ S<br>กลุ่มที่ข้อมูลน้อยจะถูกถ่วงเข้าหาค่าของกลุ่มที่ใหญ่กว่า<br>ขนาดยาต้องให้แพทย์หรือเภสัชกรตรวจซ้ำก่อนใช้ทุกครั้ง</section></main>
+<script src="data.js?v=1"></script><script src="app.js?v=1"></script></body></html>
