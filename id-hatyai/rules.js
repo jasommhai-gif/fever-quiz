@@ -41,7 +41,7 @@ const RULE={TZP:RA('Tazocin'),SCFP:RA('Sulperazone'),VA:RA('Vancomycin inj'),FOS
  SAM:{n:'Ampicillin/Sulbactam',g:'HOM',use:'ผู้ป่วยใน: ไม่อยู่ในรายชื่อ restricted',more:'',home:OUT,f:['home']},
  CZA:{n:'Ceftazidime/Avibactam',g:'NOL',use:'ไม่มีในบัญชี รพ. ใช้ใบขอใช้ยาที่ไม่มีใน รพ. แล้วทำตามขั้นตอนจัดหาของคลังยา',more:'',home:NOOUT,f:['nolist']},
  OTH:{n:'Antibiotic อื่นที่ไม่มีในบัญชี รพ.',g:'NOL',use:'ใช้ใบขอใช้ยาที่ไม่มีใน รพ. ให้แพทย์ ID อนุมัติ แล้วทำตามขั้นตอนจัดหาของคลังยา',more:'',home:'ถามแพทย์ ID',f:['nolist']},
- TGC:PRE('Tigecycline',NOOUT),BPM:PRE('Biapenem',NOOUT),PB:PRE('Polymyxin B',NOOUT),ATM:PRE('Aztreonam',NOOUT),STFX:PRE('Sitafloxacin',NOFORM),
+ TGC:PRE('Tigecycline',NOOUT),BPM:PRE('Biapenem',NOOUT),PB:PRE('Polymyxin B',NOOUT),ATM:PRE('Aztreonam',NOOUT),STFX:{...PRE('Sitafloxacin','<b>ผู้ป่วยใน (IPD):</b> ต้องใช้ใบขอนำยาออกนอก รพ. ด้วย รีบส่งห้องเลขาอายุรกรรม · <b>OPD:</b> ไม่ต้องใช้ใบขอนำยาออก'),f:['pre','home']},
  LNZ:{f:['lnz'],n:'Linezolid (กิน)',g:'J2',use:'ต้องขอก่อน: MRSA ที่ใช้ vancomycin ไม่ได้, VRE หรือ M. abscessus ที่มีผลยืนยัน',more:'ครั้งแรกไม่เกิน 14 วัน ครั้งต่อไป 28 วัน'},
  VCZ:{f:['vcz'],n:'Voriconazole',g:'J2',use:'ต้องขอก่อน: invasive aspergillosis, Fusarium หรือ Scedosporium',more:'ครั้งแรกไม่เกิน 14 วัน ครั้งต่อไป 28 วัน'},
  POS:{f:['pos'],n:'Posaconazole',g:'J2',use:'ต้องขอก่อน: invasive mucormycosis ที่ไม่ตอบสนองหรือไม่ทนต่อ amphotericin B',more:'ครั้งแรกไม่เกิน 14 วัน ครั้งต่อไป 14 วัน (ผู้ป่วยใน) หรือ 28 วัน (ผู้ป่วยนอก)'},
