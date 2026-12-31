@@ -241,7 +241,7 @@ function upd(){lrShow();const c=cell(),k=crcl(),a=age();S.manual=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='home'||b.dataset.c||b.dataset.go)return;if(b.dataset.k){const v=b.dataset.v;S[b.dataset.k]=/^[01]$/.test(v)&&!['rrt','gram'].includes(b.dataset.k)?+v:v}else if(b.dataset.d){const d=b.dataset.d;S.rx=S.rx.includes(d)?S.rx.filter(x=>x!==d):S.rx.length<MAXRX?[...S.rx,d]:S.rx}draw()});
 ['age','au','wt','cr'].forEach(i=>$(i).addEventListener('input',upd));lrInit();draw();
 // Topics on the first page; each can be linked to directly (#emp, #org, #cont, #j2, #out) from the site menu.
-const TOP={start:'ID Hatyai',emp:'เลือกยา empiric',cont:'ขอใช้ยาต่อทำอย่างไร',org:'เชื้อที่ไม่มีผล sense (รวมเชื้อรา)',j2:'ใบ จ2 หรือ Pre-authorized',out:'สั่ง restricted ATB กลับบ้านทำอย่างไร'};
+const TOP={start:'ID Hatyai',emp:'เลือกยา empiric',cont:'ขอใช้ยาต่อทำอย่างไร',org:'เชื้อที่ไม่มีผล sense (รวมเชื้อรา)',j2:'ใบ จ2 หรือ Pre-authorized',out:'สั่ง restricted ATB กลับบ้านทำอย่างไร',tel:'เบอร์ห้องยาภายใน'};
 function view(v){v=TOP[v]?v:'start';Object.keys(TOP).forEach(i=>$('v-'+i).hidden=i!==v);$('home').hidden=v==='start';document.body.classList.toggle('st',v==='start');$('home').textContent='‹ หน้าแรก';$('ttl').textContent=TOP[v];$('sub').hidden=v!=='emp'&&v!=='start';$('sub').textContent=(v==='emp'?'จากผลเพาะเชื้อของโรงพยาบาล ม.ค. 2022 – ต.ค. 2026':'สั่ง ATB · VDO · Lecture')+' · ใช้ช่วยตัดสินใจ ไม่แทนดุลยพินิจแพทย์';window.scrollTo(0,0);cur=v;}
 let cur='start';const go=v=>{view(v);try{history.pushState(null,'',v==='start'?location.pathname:'#'+v)}catch(e){}};
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
