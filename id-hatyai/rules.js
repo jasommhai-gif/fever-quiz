@@ -61,7 +61,7 @@ function sendBy(start,days){const last=DAY(start,days-1);let s=DAY(start,Math.ma
 const CLIST=[['ใช้เกิน 5 วัน ต้องให้ ID อนุมัติ',['IPM','ETP','MEM','COL']],['ใช้เกิน 3 วัน ต้องให้ ID อนุมัติ',['LVX']],['แพทย์เขียนใบเองได้',['TZP','SCFP','VA','FOS']],['Pre-authorized',['TGC','BPM','PB','ATM','STFX']],['ยา จ2',['LNZ','VCZ','POS','LAMB','MICA','VGCV']],['แพทย์ ID สั่งเท่านั้น',['SUL','VAPO']]];
 const CDAYS={LNZ:14,VCZ:14,POS:14,VGCV:14,LAMB:7};// days of the first จ2 approval
 document.getElementById('cdrug').innerHTML='<option value="">แตะเพื่อเลือกยา</option>'+CLIST.map(([g,l])=>`<optgroup label="${g}">${l.map(d=>`<option value="${d}">${RULE[d].n}</option>`).join('')}</optgroup>`).join('');
-function contDraw(){const el=i=>document.getElementById(i),v=el('cstart').value,k=el('cdrug').value,f=d=>d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'}),out=el('cout');
+function contDraw(){const el=i=>document.getElementById(i),v=el('cstart').value,k=el('cdrug').value,f=d=>d.toLocaleDateString((window.LANGEN?'en-GB':'th-TH'),{weekday:'long',day:'numeric',month:'long'}),out=el('cout');
  if(!k){out.innerHTML='';return}
  const x=RULE[k],st=v?new Date(...v.split('-').map((n,i)=>i===1?n-1:+n)):null,day=n=>st?` <span class="by2">(${f(DAY(st,n-1))})</span>`:'';
  const when=n=>{if(!st)return '<b>ส่งก่อนยาหมด 2 วัน</b>';const r=sendBy(st,n);
